@@ -8,6 +8,11 @@ const __dirname = dirname(__filename);
 const app = express();
 const port = process.env.PORT || 8080;
 
+app.get('/wopi-token', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ token: process.env.WOPI_TOKEN || 'dummy_wopi_token' });
+});
+
 app.use(express.static(join(__dirname, 'dist')));
 
 app.get('*', (req, res) => {

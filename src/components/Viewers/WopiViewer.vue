@@ -20,10 +20,18 @@ const backendWopiUrl = `${absoluteBackendUrl}/wopi/files/${encodeBase64UTF8(prop
 
 const WOPI_SERVER_URL = import.meta.env.VITE_WOPI_SERVER_URL || '';
 const wopiServerURL = `${WOPI_SERVER_URL}/browser/dist/cool.html?WOPISrc=`;
-const wopiToken = import.meta.env.VITE_WOPI_TOKEN || 'dummy_wopi_token';
+const wopiToken = ref('');
 const isConfigured = ref(false);
 
-onMounted(() => {
+onMounted(async () => {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}wopi-token`, { cache: 'no-store' });
+    const data = await response.json();
+    wopiToken.value = data.token || '';
+  } catch (err) {
+    console.error('Failed to load WOPI token', err);
+  }
+
   setTimeout(() => {
     isConfigured.value = true;
     formRef.value?.submit();
