@@ -393,7 +393,19 @@ const navigateTo = (dir) => {
 
 const baseName = (filePath) => filePath.split('/').filter(Boolean).at(-1) || ''
 
+const dirName = (filePath) => {
+  const parts = filePath.split('/').filter(Boolean)
+  parts.pop()
+  return parts.length ? `/${parts.join('/')}` : '/'
+}
+
 const joinPath = (dir, name) => `${dir === '/' ? '' : dir}/${name}`.replace(/\/+/g, '/') || '/'
+
+const cloneFileName = (name) => {
+  const dot = name.lastIndexOf('.')
+  if (dot > 0) return `${name.slice(0, dot)} (copy)${name.slice(dot)}`
+  return `${name} (copy)`
+}
 
 const errCode2Msg = (err) => {
   const code = err.response?.data?.code
@@ -684,7 +696,9 @@ const pasteItem = async () => {
   const { operation, item } = clipboardItem.value
   const targetDir = selectedItem.value?.isDir ? selectedItem.value.path : currentDir.value
   const from = item.path
-  const to = joinPath(targetDir, baseName(from))
+  const to = operation === 'copy' && targetDir === dirName(from)
+    ? joinPath(targetDir, cloneFileName(item.name))
+    : joinPath(targetDir, baseName(from))
   if (from === to) {
     toast.add({ severity: 'warn', summary: t('error'), detail: t('same_destination'), life: 3500 })
     return
