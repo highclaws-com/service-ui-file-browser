@@ -25,7 +25,7 @@ const isConfigured = ref(false);
 
 onMounted(async () => {
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}wopi-token`, { cache: 'no-store' });
+    const response = await fetch(`${import.meta.env.BASE_URL}/wopi-token`, { cache: 'no-store' });
     const data = await response.json();
     wopiToken.value = data.token || '';
   } catch (err) {
