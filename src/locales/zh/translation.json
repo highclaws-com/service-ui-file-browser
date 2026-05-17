@@ -14,6 +14,7 @@
   "upload_cancelled": "上传已取消",
   "upload_failed": "上传失败",
   "max_upload_files": "只会上传前 5 个文件。",
+  "upload_file_too_large": "{{name}} 超过 {{limit}}。",
   "search_placeholder": "搜索本地文件",
   "search_special_modes": "特殊模式：",
   "search_tag_filters": "标签过滤示例：",

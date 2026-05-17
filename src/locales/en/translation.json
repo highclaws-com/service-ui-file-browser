@@ -14,6 +14,7 @@
   "upload_cancelled": "Upload cancelled",
   "upload_failed": "Upload failed",
   "max_upload_files": "Only the first 5 files will be uploaded.",
+  "upload_file_too_large": "{{name}} is larger than {{limit}}.",
   "search_placeholder": "Search local files",
   "search_special_modes": "Special modes:",
   "search_tag_filters": "Example tag filters:",

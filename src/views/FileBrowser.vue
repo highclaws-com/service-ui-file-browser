@@ -279,6 +279,7 @@ const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || '/file-api'
 const API_BASE = `${BACKEND_URL}/api`
 const SEARCH_API_BASE = import.meta.env.VITE_SEARCH_API_URL
 const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
+const MAX_UPLOAD_BYTES = Number(import.meta.env.VITE_MAX_UPLOAD_MB) * 1024 * 1024
 const AGENT_WORKTREES_ROOT = '/worktrees'
 
 const mockDir = '/worktrees/tree1/project'
@@ -308,11 +309,11 @@ const mockTagsData = {
 }
 
 const mockUploadQueue = [
-  { id: 'mock-upload-1', name: 'quarterly-report.pdf', progress: 100, status: 'success', errorMsg: '' },
-  { id: 'mock-upload-2', name: 'archive.zip', progress: 64, status: 'uploading', errorMsg: '' },
-  { id: 'mock-upload-3', name: 'raw-footage.mov', progress: 0, status: 'pending', errorMsg: '' },
-  { id: 'mock-upload-4', name: 'oversized-dataset.csv', progress: 100, status: 'error', errorMsg: 'File too large' },
-  { id: 'mock-upload-5', name: 'cancelled-notes.txt', progress: 100, status: 'cancelled', errorMsg: 'Upload cancelled' },
+  { id: 'mock-upload-1', name: 'quarterly-report.pdf', progress: 100, status: 'success', error: null },
+  { id: 'mock-upload-2', name: 'archive.zip', progress: 64, status: 'uploading', error: null },
+  { id: 'mock-upload-3', name: 'raw-footage.mov', progress: 0, status: 'pending', error: null },
+  { id: 'mock-upload-4', name: 'oversized-dataset.csv', progress: 100, status: 'error', error: { key: 'upload_file_too_large', params: { name: 'oversized-dataset.csv', limit: '10 MB' } } },
+  { id: 'mock-upload-5', name: 'cancelled-notes.txt', progress: 100, status: 'cancelled', error: { key: 'upload_cancelled', params: {} } },
 ]
 
 const currentDir = ref(isLayoutDebug ? mockDir : '/')
@@ -580,9 +581,11 @@ const processUploadQueue = async () => {
       triggerReindex()
     } catch (err) {
       item.status = axios.isCancel(err) ? 'cancelled' : 'error'
-      item.errorMsg = axios.isCancel(err)
-        ? t('upload_cancelled')
-        : err.response?.data?.error || err.message || t('upload_failed')
+      if (axios.isCancel(err)) {
+        item.error = { key: 'upload_cancelled', params: {} }
+      } else {
+        item.error = { key: 'upload_failed', params: {} }
+      }
     }
   }
 
@@ -598,18 +601,23 @@ const uploadFile = ({ files: selected }) => {
     filesToUpload.splice(5)
   }
 
-  uploadQueue.value.push(...filesToUpload.map((file) => ({
-    id: `${Date.now()}-${globalThis.crypto?.randomUUID?.() || Math.random()}`,
-    file,
-    name: file.name,
-    dir: currentDir.value,
-    progress: 0,
-    status: 'pending',
-    errorMsg: '',
-    abortController: null,
-  })))
+  const uploadItems = filesToUpload.map((file) => {
+    const tooLarge = file.size > MAX_UPLOAD_BYTES
+    return {
+      id: `${Date.now()}-${globalThis.crypto?.randomUUID?.() || Math.random()}`,
+      file,
+      name: file.name,
+      dir: currentDir.value,
+      progress: tooLarge ? 100 : 0,
+      status: tooLarge ? 'error' : 'pending',
+      error: tooLarge ? { key: 'upload_file_too_large', params: { name: file.name, limit: formatSize(MAX_UPLOAD_BYTES) } } : null,
+      abortController: null,
+    }
+  })
+
+  uploadQueue.value.push(...uploadItems)
   uploadWindowVisible.value = true
-  processUploadQueue()
+  if (uploadItems.some((item) => item.status === 'pending')) processUploadQueue()
 }
 
 const cancelUploadItem = (id) => {
@@ -618,7 +626,7 @@ const cancelUploadItem = (id) => {
   if (item.status === 'uploading' && item.abortController) item.abortController.abort()
   else if (item.status === 'pending') {
     item.status = 'cancelled'
-    item.errorMsg = t('upload_cancelled')
+    item.error = { key: 'upload_cancelled', params: {} }
   }
 }
 

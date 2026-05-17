@@ -68,8 +68,8 @@
           />
         </div>
 
-        <div v-if="item.errorMsg" class="upload-error">
-          {{ item.errorMsg }}
+        <div v-if="item.error" class="upload-error">
+          {{ t(item.error.key, item.error.params) }}
         </div>
       </div>
     </div>
