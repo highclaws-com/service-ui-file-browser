@@ -216,6 +216,9 @@
           v-model="pathTagsInput"
           class="full-input"
           :placeholder="t('path_tags_placeholder')"
+          autocapitalize="off"
+          autocomplete="off"
+          spellcheck="false"
           @input="pathTagsInvalid = false"
           @keyup.enter="savePathTags"
         />
@@ -323,7 +326,7 @@ const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
 const MAX_UPLOAD_BYTES = Number(import.meta.env.VITE_MAX_UPLOAD_MB) * 1024 * 1024
 const AGENT_WORKTREES_ROOT = '/worktrees'
 const MAX_PATH_TAGS = 3
-const MAX_PATH_TAG_CHARS = 5
+const MAX_PATH_TAG_CHARS = 12
 
 const mockDir = '/worktrees/tree1/project'
 
@@ -728,7 +731,7 @@ const renameItem = async () => {
 const pathTagsSchema = z.array(z.string()
   .min(1)
   .refine((tag) => Array.from(tag).length <= MAX_PATH_TAG_CHARS)
-  .refine((tag) => Array.from(tag).every((char) => char === '-' || /[\p{L}\p{N}]/u.test(char))))
+  .regex(/^[a-z0-9-]+$/))
   .max(MAX_PATH_TAGS)
 
 const startEditPathTags = (item) => {

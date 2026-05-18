@@ -48,7 +48,7 @@
   "path_tags": "Tags de chemin",
   "path_tags_warning": "Ces tags sont uniquement associés au chemin du fichier. Si le fichier est déplacé ou renommé, il perdra ces tags.",
   "path_tags_placeholder": "Ajouter des tags pour rechercher et localiser les fichiers",
-  "path_tags_limit": "Séparez les tags par des virgules. Jusqu'à 3 tags. Chaque tag peut contenir jusqu'à 5 lettres, chiffres ou tirets.",
+  "path_tags_limit": "Séparez les tags par des virgules. Jusqu'à 3 tags. Chaque tag peut contenir jusqu'à 12 lettres minuscules, chiffres ou tirets.",
   "path_tags_saved": "Tags de chemin enregistrés",
   "cut": "Couper",
   "paste": "Coller",
