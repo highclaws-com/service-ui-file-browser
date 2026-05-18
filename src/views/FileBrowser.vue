@@ -290,6 +290,7 @@ import Tooltip from 'primevue/tooltip'
 import UploadStatusWindow from '../components/UploadStatusWindow.vue'
 import ViewerModal from '../components/Viewers/ViewerModal.vue'
 import folderEmptyPlaceholder from '../assets/folder-cute-empty.png'
+import { triggerReindex } from '../reindex'
 
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -553,22 +554,8 @@ const loadFiles = async (page = pagination.value.page || 1) => {
   }
 }
 
-const triggerReindex = async () => {
-  if (!SEARCH_API_BASE) return
-  try {
-    const worktree = currentDir.value.split('/').filter(Boolean)[0]
-    const indexUrl = worktree
-      ? `${SEARCH_API_BASE}/index/${encodeURIComponent(worktree)}`
-      : `${SEARCH_API_BASE}/index`
-    await axios.post(indexUrl)
-  } catch {
-    // Indexing is best-effort; file operations should not fail because search indexing did.
-  }
-}
-
 const handleRefresh = () => {
   loadFiles()
-  triggerReindex()
 }
 
 const openItem = (item) => {
@@ -628,7 +615,7 @@ const processUploadQueue = async () => {
       })
       item.status = 'success'
       item.progress = 100
-      triggerReindex()
+      triggerReindex(currentDir.value)
     } catch (err) {
       item.status = axios.isCancel(err) ? 'cancelled' : 'error'
       if (axios.isCancel(err)) {
@@ -712,6 +699,7 @@ const createFile = async () => {
     fileName.value = ''
     newFileOpen.value = false
     toast.add({ severity: 'success', summary: t('success'), detail: t('created'), life: 2200 })
+    triggerReindex(currentDir.value)
     loadFiles()
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: errCode2Msg(err), life: 3500 })
@@ -730,6 +718,7 @@ const renameItem = async () => {
     await axios.post(`${API_BASE}/file/rename`, { path: renameTarget.value.path, name: renameName.value.trim() })
     renameOpen.value = false
     toast.add({ severity: 'success', summary: t('success'), detail: t('renamed'), life: 2200 })
+    triggerReindex(currentDir.value)
     loadFiles()
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: errCode2Msg(err), life: 3500 })
@@ -774,6 +763,7 @@ const savePathTags = async () => {
     })
     pathTagsOpen.value = false
     await fetchTags(files.value)
+    triggerReindex(currentDir.value)
     toast.add({ severity: 'success', summary: t('success'), detail: t('path_tags_saved'), life: 2200 })
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: err.response?.data?.detail || err.message, life: 3500 })
@@ -811,7 +801,7 @@ const pasteItem = async () => {
     toast.add({ severity: 'success', summary: t('success'), detail: t(operation === 'copy' ? 'copied' : 'moved'), life: 2200 })
     if (operation === 'move') clipboardItem.value = null
     selectedItem.value = null
-    triggerReindex()
+    triggerReindex(currentDir.value)
     loadFiles()
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: errCode2Msg(err), life: 3500 })
@@ -830,6 +820,7 @@ const deleteItem = (item) => {
         toast.add({ severity: 'success', summary: t('success'), detail: t('deleted'), life: 2200 })
         if (selectedItem.value?.path === item.path) selectedItem.value = null
         if (clipboardItem.value?.item.path === item.path) clipboardItem.value = null
+        triggerReindex(currentDir.value)
         loadFiles()
       } catch (err) {
         toast.add({ severity: 'error', summary: t('error'), detail: errCode2Msg(err), life: 3500 })

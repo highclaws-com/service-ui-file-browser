@@ -1,11 +1,11 @@
 <template>
   <div class="search-wrapper">
-    <span class="search-box" @focus="isSearchFocused = true">
+    <span class="search-box">
       <i class="pi pi-search" />
       <InputText
         v-model="searchQuery"
         :placeholder="t('search_placeholder')"
-        @focus="isSearchFocused = true"
+        @focus="handleSearchFocus"
         @blur="isSearchFocused = false"
         @keydown.enter="runSearch(true)"
       />
@@ -89,6 +89,7 @@ import axios from 'axios'
 import InputText from 'primevue/inputtext'
 import SearchHelp from './SearchHelp.vue'
 import SearchResultItem from './SearchResultItem.vue'
+import { triggerReindex } from '../reindex'
 
 const { t } = useTranslation()
 const route = useRoute()
@@ -103,6 +104,11 @@ const searchPage = ref(1)
 const SEARCH_API_BASE = import.meta.env.VITE_SEARCH_API_URL
 const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
 const searchPageSize = isLayoutDebug ? 3 : 5
+
+const handleSearchFocus = () => {
+  isSearchFocused.value = true
+  triggerReindex(route.path)
+}
 
 const tagHints = [
   { tag: '[ext:.txt]', descKey: 'search_ext_filter_desc' },
