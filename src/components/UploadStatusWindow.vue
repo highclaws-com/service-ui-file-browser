@@ -137,10 +137,14 @@ const uploadProgressWidth = (item) => {
 }
 
 .upload-widget-title {
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
   color: var(--p-text-color);
   font-size: 0.875rem;
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .upload-widget-actions,
@@ -159,6 +163,7 @@ const uploadProgressWidth = (item) => {
   display: grid;
   gap: 0.5rem;
   max-height: 16rem;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 0.5rem;
 }
@@ -166,6 +171,7 @@ const uploadProgressWidth = (item) => {
 .upload-item {
   display: grid;
   gap: 0.4rem;
+  min-width: 0;
   padding: 0.55rem;
   border: 1px solid var(--p-surface-100);
   border-radius: 0.65rem;
@@ -180,9 +186,11 @@ const uploadProgressWidth = (item) => {
 .upload-row {
   justify-content: space-between;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 .upload-name {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   color: var(--p-text-color);

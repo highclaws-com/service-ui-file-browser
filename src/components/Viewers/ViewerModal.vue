@@ -335,7 +335,7 @@ const handleBackdropClick = (event) => {
 }
 
 .viewer-title span {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   color: var(--p-surface-100);
