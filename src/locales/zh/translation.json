@@ -16,6 +16,7 @@
   "max_upload_files": "只会上传前 5 个文件。",
   "upload_file_too_large": "{{name}} 超过 {{limit}}。",
   "search_placeholder": "搜索本地文件",
+  "currently_indexing": "正在索引",
   "search_special_modes": "特殊模式：",
   "search_tag_filters": "标签过滤示例：",
   "search_semantic_desc": "按语义搜索文件内容",

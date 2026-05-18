@@ -23,7 +23,7 @@
       <SearchHelp
         v-if="!searchQuery"
         :tag-hints="tagHints"
-        :placeholder="t('search_placeholder') || 'Type to search for files.'"
+        :indexing-files="indexingFiles"
         @insert="insertToSearch"
       />
 
@@ -100,14 +100,15 @@ const searchQuery = ref('')
 const searchResults = ref([])
 const isSearchLoading = ref(false)
 const searchPage = ref(1)
+const indexingFiles = ref([])
 
 const SEARCH_API_BASE = import.meta.env.VITE_SEARCH_API_URL
 const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
 const searchPageSize = isLayoutDebug ? 3 : 5
 
-const handleSearchFocus = () => {
+const handleSearchFocus = async () => {
   isSearchFocused.value = true
-  triggerReindex(route.path)
+  indexingFiles.value = await triggerReindex(route.path)
 }
 
 const tagHints = [

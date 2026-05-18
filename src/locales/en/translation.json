@@ -16,6 +16,7 @@
   "max_upload_files": "Only the first 5 files will be uploaded.",
   "upload_file_too_large": "{{name}} is larger than {{limit}}.",
   "search_placeholder": "Search local files",
+  "currently_indexing": "Currently indexing",
   "search_special_modes": "Special modes:",
   "search_tag_filters": "Example tag filters:",
   "search_semantic_desc": "Search file contents based on semantic meaning",

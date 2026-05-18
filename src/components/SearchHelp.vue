@@ -1,6 +1,8 @@
 <template>
   <div class="p-4 text-sm search-help">
-    <p class="mb-2 font-medium help-title">{{ placeholder }}</p>
+    <div v-if="indexingFiles.length" class="indexing-status mb-3">
+      {{ t('currently_indexing') }}: {{ indexingFiles.join(', ') }}...
+    </div>
 
     <p class="font-semibold mt-3 mb-2 help-title">{{ t('search_special_modes') }}</p>
     <div class="flex flex-col gap-2 mb-4">
@@ -38,8 +40,8 @@ import { useTranslation } from 'i18next-vue'
 import { formatTagDisplay } from './searchTagDisplay'
 
 defineProps({
-  placeholder: { type: String, required: true },
   tagHints: { type: Array, required: true },
+  indexingFiles: { type: Array, default: () => [] },
 })
 
 defineEmits(['insert'])
@@ -69,6 +71,14 @@ const commandHints = [
 
 .cmd-btn:hover {
   background: var(--p-surface-200);
+}
+
+.indexing-status {
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .p-dark .cmd-btn {
