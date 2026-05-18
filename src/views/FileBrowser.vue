@@ -48,6 +48,13 @@
               v-tooltip="t('rename')"
             />
             <Button
+              v-if="selectedItem && !selectedItem.isDir"
+              icon="pi pi-tags"
+              severity="secondary"
+              @click="startEditPathTags(selectedItem)"
+              v-tooltip="t('path_tags')"
+            />
+            <Button
               v-if="selectedItem"
               icon="pi pi-trash"
               severity="danger"
@@ -197,6 +204,34 @@
       </template>
     </Dialog>
 
+    <Dialog
+      v-model:visible="pathTagsOpen"
+      modal
+      :header="t('path_tags')"
+      class="small-dialog path-tags-dialog"
+      :style="{ width: 'min(92vw, 24rem)' }"
+    >
+      <div class="dialog-stack">
+        <InputText
+          v-model="pathTagsInput"
+          class="full-input"
+          :placeholder="t('path_tags_placeholder')"
+          @input="pathTagsInvalid = false"
+          @keyup.enter="savePathTags"
+        />
+        <p class="dialog-hint" :class="{ 'dialog-hint-error': pathTagsInvalid }">
+          {{ t('path_tags_limit') }}
+        </p>
+        <Message size="small" icon="pi pi-info-circle">
+          {{ t('path_tags_warning') }}
+        </Message>
+      </div>
+      <template #footer>
+        <Button :label="t('cancel')" text @click="pathTagsOpen = false" />
+        <Button :label="t('save')" @click="savePathTags" />
+      </template>
+    </Dialog>
+
     <ViewerModal
       v-if="selectedFile"
       :file="selectedFile"
@@ -227,6 +262,7 @@ import { useToast } from 'primevue/usetoast'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import axios from 'axios'
+import { z } from 'zod'
 import {
   Code,
   File,
@@ -247,6 +283,7 @@ import DataTable from 'primevue/datatable'
 import Dialog from 'primevue/dialog'
 import FileUpload from 'primevue/fileupload'
 import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
 import Paginator from 'primevue/paginator'
 import Toolbar from 'primevue/toolbar'
 import Tooltip from 'primevue/tooltip'
@@ -284,6 +321,8 @@ const SEARCH_API_BASE = import.meta.env.VITE_SEARCH_API_URL
 const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
 const MAX_UPLOAD_BYTES = Number(import.meta.env.VITE_MAX_UPLOAD_MB) * 1024 * 1024
 const AGENT_WORKTREES_ROOT = '/worktrees'
+const MAX_PATH_TAGS = 3
+const MAX_PATH_TAG_CHARS = 5
 
 const mockDir = '/worktrees/tree1/project'
 
@@ -299,12 +338,12 @@ const mockFiles = [
 
 const mockTagsData = {
   [`${mockDir}/${'blabla'.repeat(20)}.pdf`]: {
-    tags: ['[confidential]'],
+    tags: ['[secret]'],
     indexed_time: '2024-04-21T10:24:00Z',
     filebody_indexed: true,
   },
   [`${mockDir}/data.csv`]: {
-    tags: ['[archive]'],
+    tags: ['[arch]'],
     indexed_time: new Date(Date.now() - 900000).toISOString(),
     filebody_indexed: false,
   },
@@ -345,6 +384,10 @@ const fileName = ref('')
 const renameOpen = ref(false)
 const renameTarget = ref(null)
 const renameName = ref('')
+const pathTagsOpen = ref(false)
+const pathTagsTarget = ref(null)
+const pathTagsInput = ref('')
+const pathTagsInvalid = ref(false)
 let selectTimer
 
 const toAgentPath = (path) => path === '/' ? AGENT_WORKTREES_ROOT : `${AGENT_WORKTREES_ROOT}${path}`
@@ -693,6 +736,50 @@ const renameItem = async () => {
   }
 }
 
+const pathTagsSchema = z.array(z.string()
+  .min(1)
+  .refine((tag) => Array.from(tag).length <= MAX_PATH_TAG_CHARS)
+  .refine((tag) => Array.from(tag).every((char) => char === '-' || /[\p{L}\p{N}]/u.test(char))))
+  .max(MAX_PATH_TAGS)
+
+const startEditPathTags = (item) => {
+  pathTagsTarget.value = item
+  pathTagsInput.value = (tagsData.value[item.path]?.tags || [])
+    .map((tag) => tag.replace(/^\[|\]$/g, ''))
+    .join(', ')
+  pathTagsInvalid.value = false
+  pathTagsOpen.value = true
+}
+
+const savePathTags = async () => {
+  if (!pathTagsTarget.value) return
+
+  const path = pathTagsTarget.value.path
+  const tagNames = pathTagsInput.value
+    .split(',')
+    .map((tag) => tag.trim().replace(/^\[|\]$/g, ''))
+    .filter(Boolean)
+
+  if (!pathTagsSchema.safeParse(tagNames).success) {
+    pathTagsInvalid.value = true
+    return
+  }
+
+  if (!SEARCH_API_BASE) return
+
+  try {
+    await axios.post(`${SEARCH_API_BASE}/tags/update`, {
+      path,
+      path_tags: tagNames.map((tag) => `[${tag}]`),
+    })
+    pathTagsOpen.value = false
+    await fetchTags(files.value)
+    toast.add({ severity: 'success', summary: t('success'), detail: t('path_tags_saved'), life: 2200 })
+  } catch (err) {
+    toast.add({ severity: 'error', summary: t('error'), detail: err.response?.data?.detail || err.message, life: 3500 })
+  }
+}
+
 const copySelectedItem = () => {
   if (!selectedItem.value) return
   clipboardItem.value = { operation: 'copy', item: selectedItem.value }
@@ -1035,6 +1122,23 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.dialog-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dialog-hint {
+  margin: 0;
+  color: var(--p-text-muted-color);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.dialog-hint-error {
+  color: var(--p-red-500);
 }
 
 .name-cell {
