@@ -96,7 +96,7 @@
       @row-dblclick="openItemFromDoubleClick($event.data, $event.originalEvent)"
       @sort="onSort"
     >
-      <Column field="name" style="width: 50%; min-width: 300px;">
+      <Column field="name" style="width: 45%; min-width: 300px;">
         <template #header>
           <div class="cursor-pointer flex items-center gap-2 w-full font-bold select-none" @click="toggleSort('name')">
             <i :class="sortIcon('name')"></i>
@@ -120,7 +120,7 @@
           </button>
         </template>
       </Column>
-      <Column field="size" class="size-column" style="min-width: 120px;">
+      <Column field="size" class="size-column" style="width: 15%; min-width: 120px;">
         <template #header>
           <div class="cursor-pointer flex items-center gap-2 w-full font-bold select-none" @click="toggleSort('size')">
             <i :class="sortIcon('size')"></i>
@@ -129,7 +129,7 @@
         </template>
         <template #body="{ data }">{{ data.isDir ? '-' : formatSize(data.size) }}</template>
       </Column>
-      <Column field="ext" style="width: 15%; min-width: 120px;">
+      <Column field="ext" style="width: 16%; min-width: 120px;">
         <template #header>
           <div class="cursor-pointer flex items-center gap-2 w-full font-bold select-none" @click="toggleSort('ext')">
             <i :class="sortIcon('ext')"></i>
@@ -140,7 +140,7 @@
           <span class="muted">{{ data.isDir ? t('folder') : data.ext }}</span>
         </template>
       </Column>
-      <Column field="mtime" class="date-column" style="width: 15%; min-width: 140px;">
+      <Column field="mtime" class="date-column" style="width: 20%; min-width: 180px;">
         <template #header>
           <div class="cursor-pointer flex items-center gap-2 w-full font-bold select-none" @click="toggleSort('mtime')">
             <i :class="sortIcon('mtime')"></i>
@@ -287,7 +287,7 @@ const mockDir = '/worktrees/tree1/project'
 const mockFiles = [
   { name: 'Documents', isDir: true, size: null, ext: '', mtime: '2023-10-24T10:30:00Z', tags: [] },
   { name: 'Images', isDir: true, size: null, ext: '', mtime: '2024-02-12T09:20:00Z', tags: [] },
-  { name: 'report.pdf', isDir: false, size: 1048576, ext: 'pdf', mtime: '2023-10-26T09:15:00Z' },
+  { name: 'blabla'.repeat(20) + '.pdf', isDir: false, size: 1048576, ext: 'pdf', mtime: '2023-10-26T09:15:00Z' },
   { name: 'profile.png', isDir: false, size: 524288, ext: 'png', mtime: new Date().toISOString(), tags: [] },
   { name: 'data.csv', isDir: false, size: 2048, ext: 'csv', mtime: '2022-12-05T16:00:00Z', tags: ['[archive]'] },
   { name: 'script.js', isDir: false, size: 4096, ext: 'js', mtime: new Date(Date.now() - 3600000).toISOString() },
@@ -1031,8 +1031,9 @@ onUnmounted(() => {
 }
 
 .name-cell {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: flex-start;
   width: 100%;
   max-width: 100%;
   gap: 0.75rem;
@@ -1040,12 +1041,13 @@ onUnmounted(() => {
   background: transparent;
   color: inherit;
   cursor: pointer;
+  text-align: left;
 }
 
 .name-cell span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: left;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .indexed-icon {

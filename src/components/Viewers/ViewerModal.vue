@@ -150,20 +150,6 @@ const handleBackdropClick = (event) => {
     >
       <div class="viewer-panel" :class="{ fullscreen: isFullscreen }">
         <div class="viewer-header">
-          <div class="viewer-title">
-            <span>{{ file.name }}</span>
-            <Button
-              :icon="copied ? 'pi pi-check' : 'pi pi-copy'"
-              text
-              rounded
-              size="small"
-              severity="secondary"
-              @click="copyPath"
-              v-tooltip="copied ? t('copied') : t('copy_path')"
-              :aria-label="copied ? t('copied') : t('copy_path')"
-            />
-          </div>
-
           <div class="viewer-nav">
             <Button
               icon="pi pi-chevron-left"
@@ -184,6 +170,20 @@ const handleBackdropClick = (event) => {
               @click="emit('next')"
               v-tooltip="t('next_file')"
               :aria-label="t('next_file')"
+            />
+          </div>
+
+          <div class="viewer-title">
+            <span>{{ file.name }}</span>
+            <Button
+              :icon="copied ? 'pi pi-check' : 'pi pi-copy'"
+              text
+              rounded
+              size="small"
+              severity="secondary"
+              @click="copyPath"
+              v-tooltip="copied ? t('copied') : t('copy_path')"
+              :aria-label="copied ? t('copied') : t('copy_path')"
             />
           </div>
 
@@ -312,9 +312,8 @@ const handleBackdropClick = (event) => {
 }
 
 .viewer-header {
-  display: grid;
+  display: flex;
   align-items: center;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 1rem;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--p-surface-800);
@@ -329,12 +328,15 @@ const handleBackdropClick = (event) => {
 }
 
 .viewer-title {
-  justify-self: start;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
   gap: 0.5rem;
 }
 
 .viewer-title span {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   color: var(--p-surface-100);
   font-size: 1rem;
@@ -343,13 +345,18 @@ const handleBackdropClick = (event) => {
   white-space: nowrap;
 }
 
+.viewer-title :deep(.p-button) {
+  flex: 0 0 auto;
+}
+
 .viewer-file-actions {
-  justify-self: end;
+  flex: 0 0 auto;
+  margin-left: auto;
   gap: 0.25rem;
 }
 
 .viewer-nav {
-  justify-self: center;
+  flex: 0 0 auto;
   gap: 0.125rem;
   padding: 0.125rem;
   border: 1px solid var(--p-surface-800);
@@ -393,16 +400,11 @@ const handleBackdropClick = (event) => {
   }
 
   .viewer-header {
-    grid-template-columns: 1fr auto;
     gap: 0.75rem;
   }
 
   .viewer-title {
-    grid-column: 1 / -1;
-  }
-
-  .viewer-nav {
-    justify-self: start;
+    gap: 0.25rem;
   }
 
   .fullscreen-toggle {
