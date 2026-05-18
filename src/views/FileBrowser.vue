@@ -114,8 +114,11 @@
             </div>
             <i
               v-if="tagsData[data.path]?.indexed_time"
-              class="pi pi-book indexed-icon"
-              v-tooltip.top="t('indexed_at', { date: new Date(tagsData[data.path].indexed_time).toLocaleString(undefined, { timeZoneName: 'short' }), interpolation: { escapeValue: false } })"
+              :class="[
+                'pi pi-book indexed-icon',
+                tagsData[data.path]?.filebody_indexed && 'indexed-icon-body',
+              ]"
+              v-tooltip.top="tagsData[data.path]?.filebody_indexed ? t('file_indexed') : t('filename_indexed')"
             />
           </button>
         </template>
@@ -295,16 +298,20 @@ const mockFiles = [
 ].map(f => ({ ...f, path: `${mockDir}/${f.name}` }))
 
 const mockTagsData = {
-  [`${mockDir}/report.pdf`]: {
+  [`${mockDir}/${'blabla'.repeat(20)}.pdf`]: {
     tags: ['[confidential]'],
     indexed_time: '2024-04-21T10:24:00Z',
+    filebody_indexed: true,
   },
   [`${mockDir}/data.csv`]: {
     tags: ['[archive]'],
+    indexed_time: new Date(Date.now() - 900000).toISOString(),
+    filebody_indexed: false,
   },
   [`${mockDir}/script.js`]: {
     tags: ['[code]'],
     indexed_time: new Date(Date.now() - 1800000).toISOString(),
+    filebody_indexed: true,
   },
 }
 
@@ -1053,7 +1060,12 @@ onUnmounted(() => {
 .indexed-icon {
   margin-left: auto;
   color: var(--p-text-muted-color);
+  opacity: 0.25;
   font-size: 0.9rem;
+}
+
+.indexed-icon-body {
+  opacity: 0.35;
 }
 
 .name-cell.highlight {

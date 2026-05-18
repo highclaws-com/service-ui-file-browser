@@ -29,6 +29,8 @@
   "type": "種類",
   "modified": "更新日時",
   "indexed_at": "{{date}} にインデックス済み",
+  "file_indexed": "ファイルはインデックス済みです",
+  "filename_indexed": "ファイル名はインデックス済みです",
   "empty": "このフォルダは空です",
   "new": "新規",
   "new_file": "新規ファイル",
