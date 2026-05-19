@@ -528,7 +528,9 @@ const fetchTags = async (fileList) => {
   if (!SEARCH_API_BASE) return
 
   try {
-    const { data } = await axios.post(`${SEARCH_API_BASE}/tags/lookup`, { paths: fileList.map((file) => file.path) })
+    const params = new URLSearchParams()
+    fileList.forEach((file) => params.append('paths', file.path))
+    const { data } = await axios.get(`${SEARCH_API_BASE}/tags`, { params })
     tagsData.value = data.path_tags || {}
   } catch {
     tagsData.value = {}
@@ -760,7 +762,7 @@ const savePathTags = async () => {
   if (!SEARCH_API_BASE) return
 
   try {
-    await axios.post(`${SEARCH_API_BASE}/tags/update`, {
+    await axios.put(`${SEARCH_API_BASE}/tags`, {
       path,
       path_tags: tagNames.map((tag) => `[${tag}]`),
     })
