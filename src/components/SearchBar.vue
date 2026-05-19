@@ -104,7 +104,7 @@ const indexingFiles = ref([])
 
 const SEARCH_API_BASE = import.meta.env.VITE_SEARCH_API_URL
 const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
-const searchPageSize = isLayoutDebug ? 3 : 5
+const searchPageSize = isLayoutDebug ? 3 : 4
 
 const handleSearchFocus = async () => {
   isSearchFocused.value = true
