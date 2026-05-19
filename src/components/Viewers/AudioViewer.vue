@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import { Play, Pause, Volume2, VolumeX, Rewind, FastForward } from 'lucide-vue-next';
+import { Play, Pause, Volume2, VolumeX, RotateCcw, RotateCw } from 'lucide-vue-next';
 
 const props = defineProps({
   fileUrl: String,
@@ -132,10 +132,12 @@ onMounted(() => {
         <div class="flex items-center gap-3">
           <button
             @click="seekRelative(-SEEK_BACKWARD_SECONDS)"
-            class="w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
+            class="relative w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
             title="Back 15 seconds"
+            aria-label="Back 15 seconds"
           >
-            <Rewind class="w-5 h-5" />
+            <RotateCcw class="w-8 h-8" />
+            <span class="absolute text-[0.65rem] font-bold leading-none">15</span>
           </button>
           <button
             @click="togglePlay"
@@ -146,10 +148,12 @@ onMounted(() => {
           </button>
           <button
             @click="seekRelative(SEEK_FORWARD_SECONDS)"
-            class="w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
+            class="relative w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
             title="Forward 30 seconds"
+            aria-label="Forward 30 seconds"
           >
-            <FastForward class="w-5 h-5" />
+            <RotateCw class="w-8 h-8" />
+            <span class="absolute text-[0.65rem] font-bold leading-none">30</span>
           </button>
         </div>
 
