@@ -51,8 +51,11 @@ const seekRelative = (seconds) => {
   if (!audioRef.value) return;
 
   const nextTime = audioRef.value.currentTime + seconds;
-  const maxTime = Number.isFinite(audioRef.value.duration) ? audioRef.value.duration : nextTime;
-  audioRef.value.currentTime = Math.min(Math.max(nextTime, 0), maxTime);
+  const clampedTime = Math.max(nextTime, 0);
+  audioRef.value.currentTime = Number.isFinite(audioRef.value.duration)
+    ? Math.min(clampedTime, audioRef.value.duration)
+    : clampedTime;
+  currentTime.value = audioRef.value.currentTime;
 };
 
 const changeVolume = (e) => {
@@ -114,7 +117,7 @@ onMounted(() => {
         
         <!-- Volume Control -->
         <div class="flex items-center space-x-2 group w-24">
-          <button @click="toggleMute" class="text-gray-400 hover:text-white transition-colors">
+          <button type="button" @click="toggleMute" class="text-gray-400 hover:text-white transition-colors">
             <VolumeX v-if="isMuted || volume === 0" class="w-5 h-5" />
             <Volume2 v-else class="w-5 h-5" />
           </button>
@@ -131,6 +134,7 @@ onMounted(() => {
         <!-- Playback -->
         <div class="flex items-center gap-3">
           <button
+            type="button"
             @click="seekRelative(-SEEK_BACKWARD_SECONDS)"
             class="relative w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
             title="Back 15 seconds"
@@ -140,6 +144,7 @@ onMounted(() => {
             <span class="absolute text-[0.65rem] font-bold leading-none">15</span>
           </button>
           <button
+            type="button"
             @click="togglePlay"
             class="w-14 h-14 flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-lg shadow-blue-900/30 transition-transform active:scale-95"
           >
@@ -147,6 +152,7 @@ onMounted(() => {
             <Play v-else class="w-6 h-6 fill-current ml-1" />
           </button>
           <button
+            type="button"
             @click="seekRelative(SEEK_FORWARD_SECONDS)"
             class="relative w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
             title="Forward 30 seconds"
