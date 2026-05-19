@@ -333,6 +333,7 @@ const mockDir = '/worktrees/tree1/project'
 const mockFiles = [
   { name: 'Documents', isDir: true, size: null, ext: '', mtime: '2023-10-24T10:30:00Z', tags: [] },
   { name: 'Images', isDir: true, size: null, ext: '', mtime: '2024-02-12T09:20:00Z', tags: [] },
+  { name: 'ambient-loop.mp3', isDir: false, size: 5242880, ext: 'mp3', mtime: new Date(Date.now() - 120000).toISOString(), tags: [] },
   { name: 'blabla'.repeat(20) + '.pdf', isDir: false, size: 1048576, ext: 'pdf', mtime: '2023-10-26T09:15:00Z' },
   { name: 'profile.png', isDir: false, size: 524288, ext: 'png', mtime: new Date().toISOString(), tags: [] },
   { name: 'data.csv', isDir: false, size: 2048, ext: 'csv', mtime: '2022-12-05T16:00:00Z', tags: ['[archive]'] },

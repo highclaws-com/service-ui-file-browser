@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import { Play, Pause, Volume2, VolumeX } from 'lucide-vue-next';
+import { Play, Pause, Volume2, VolumeX, Rewind, FastForward } from 'lucide-vue-next';
 
 const props = defineProps({
   fileUrl: String,
@@ -13,6 +13,8 @@ const duration = ref(0);
 const currentTime = ref(0);
 const volume = ref(1);
 const isMuted = ref(false);
+const SEEK_BACKWARD_SECONDS = 15;
+const SEEK_FORWARD_SECONDS = 30;
 
 const formatTime = (seconds) => {
   if (isNaN(seconds)) return '0:00';
@@ -43,6 +45,14 @@ const seek = (e) => {
   if (audioRef.value) {
     audioRef.value.currentTime = parseFloat(target.value);
   }
+};
+
+const seekRelative = (seconds) => {
+  if (!audioRef.value) return;
+
+  const nextTime = audioRef.value.currentTime + seconds;
+  const maxTime = Number.isFinite(audioRef.value.duration) ? audioRef.value.duration : nextTime;
+  audioRef.value.currentTime = Math.min(Math.max(nextTime, 0), maxTime);
 };
 
 const changeVolume = (e) => {
@@ -118,14 +128,30 @@ onMounted(() => {
           />
         </div>
 
-        <!-- Play/Pause -->
-        <button 
-          @click="togglePlay"
-          class="w-14 h-14 flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-lg shadow-blue-900/30 transition-transform active:scale-95"
-        >
-          <Pause v-if="isPlaying" class="w-6 h-6 fill-current" />
-          <Play v-else class="w-6 h-6 fill-current ml-1" />
-        </button>
+        <!-- Playback -->
+        <div class="flex items-center gap-3">
+          <button
+            @click="seekRelative(-SEEK_BACKWARD_SECONDS)"
+            class="w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
+            title="Back 15 seconds"
+          >
+            <Rewind class="w-5 h-5" />
+          </button>
+          <button
+            @click="togglePlay"
+            class="w-14 h-14 flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-lg shadow-blue-900/30 transition-transform active:scale-95"
+          >
+            <Pause v-if="isPlaying" class="w-6 h-6 fill-current" />
+            <Play v-else class="w-6 h-6 fill-current ml-1" />
+          </button>
+          <button
+            @click="seekRelative(SEEK_FORWARD_SECONDS)"
+            class="w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
+            title="Forward 30 seconds"
+          >
+            <FastForward class="w-5 h-5" />
+          </button>
+        </div>
 
         <!-- Empty spacer for balance -->
         <div class="w-24"></div>
