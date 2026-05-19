@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import { Play, Pause, Volume2, VolumeX, Music } from 'lucide-vue-next';
+import { Play, Pause, Volume2, VolumeX } from 'lucide-vue-next';
 
 const props = defineProps({
   fileUrl: String,
@@ -78,20 +78,6 @@ onMounted(() => {
 <template>
   <div class="h-full w-full bg-gray-900 flex flex-col items-center justify-center p-8 relative">
     
-    <!-- Spinning Vinyl Record or Icon -->
-    <div class="relative w-48 h-48 mb-12 flex items-center justify-center">
-      <div 
-        class="absolute inset-0 rounded-full border-[12px] border-gray-800 shadow-[0_0_40px_rgba(0,0,0,0.5)] bg-gradient-to-br from-gray-700 to-gray-900"
-        :class="{ 'animate-spin-slow': isPlaying }"
-      ></div>
-      <div 
-        class="absolute w-16 h-16 rounded-full bg-gray-950 flex items-center justify-center border-4 border-gray-700 z-10"
-        :class="{ 'animate-spin-slow': isPlaying }"
-      >
-        <Music class="w-6 h-6 text-gray-400" />
-      </div>
-    </div>
-
     <!-- Title -->
     <h2 class="text-white text-2xl font-semibold tracking-wide truncate max-w-lg mb-2 text-center">{{ fileName }}</h2>
     <p class="text-gray-400 text-sm mb-12">Audio File</p>
@@ -152,13 +138,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.animate-spin-slow {
-  animation: spin 8s linear infinite;
-}
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
 input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
   height: 12px;
