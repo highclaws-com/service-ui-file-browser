@@ -116,14 +116,14 @@ onMounted(() => {
       <div class="flex items-center justify-between">
         
         <!-- Volume Control -->
-        <div class="flex items-center space-x-2 group w-24">
+        <div class="flex items-center justify-center sm:justify-start sm:space-x-2 group w-10 sm:w-24">
           <button type="button" @click="toggleMute" class="text-gray-400 hover:text-white transition-colors">
             <VolumeX v-if="isMuted || volume === 0" class="w-5 h-5" />
             <Volume2 v-else class="w-5 h-5" />
           </button>
           <input 
             type="range" 
-            class="w-16 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-gray-400 opacity-0 group-hover:opacity-100 transition-opacity"
+            class="hidden sm:block w-16 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-gray-400 opacity-0 group-hover:opacity-100 transition-opacity"
             :value="volume"
             max="1"
             step="0.05"
@@ -164,7 +164,7 @@ onMounted(() => {
         </div>
 
         <!-- Empty spacer for balance -->
-        <div class="w-24"></div>
+        <div class="w-10 sm:w-24"></div>
       </div>
     </div>
 
