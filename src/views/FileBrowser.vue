@@ -1241,6 +1241,10 @@ onUnmounted(() => {
 }
 
 @media (max-width: 760px) {
+  .file-browser-view {
+    padding-bottom: 4rem;
+  }
+
   .table-container {
     border-radius: 1rem;
   }
