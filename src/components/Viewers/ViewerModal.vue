@@ -399,6 +399,16 @@ const handleBackdropClick = (event) => {
     border-radius: 0;
   }
 
+  .viewer-file-actions {
+    margin-left: auto;
+  }
+
+  .fullscreen-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
   .viewer-header {
     flex-wrap: wrap;
     gap: 0.75rem;
@@ -408,14 +418,6 @@ const handleBackdropClick = (event) => {
     order: 3;
     flex-basis: 100%;
     gap: 0.25rem;
-  }
-
-  .viewer-file-actions {
-    margin-left: auto;
-  }
-
-  .fullscreen-toggle {
-    display: none;
   }
 }
 </style>
