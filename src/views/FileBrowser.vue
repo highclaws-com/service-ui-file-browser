@@ -397,6 +397,11 @@ let selectTimer
 
 const toAgentPath = (path) => path === '/' ? AGENT_WORKTREES_ROOT : `${AGENT_WORKTREES_ROOT}${path}`
 
+const encodePathParts = (path) => {
+  if (!path || path === '/') return '/'
+  return path.split('/').map((part) => encodeURIComponent(part)).join('/')
+}
+
 const breadcrumbItems = computed(() => {
   const parts = currentDir.value.split('/').filter(Boolean)
   return [
@@ -445,7 +450,7 @@ const isEmptyFolder = computed(() => !loading.value && files.value.length === 0)
 
 const navigateTo = (dir) => {
   clearSelection()
-  router.push({ path: dir === '/' ? '/' : dir, query: route.query })
+  router.push({ path: encodePathParts(dir), query: route.query })
 }
 
 const baseName = (filePath) => filePath.split('/').filter(Boolean).at(-1) || ''
@@ -567,22 +572,13 @@ const openItem = (item) => {
   }
 
   if (item.isDir) navigateTo(item.path)
-  else router.push({ path: item.path, query: { ...route.query, mode: 'preview' } })
-}
-
-const previewFile = (item) => {
-  if (isLayoutDebug) {
-    if (!item.isDir) selectedFile.value = item
-    return
-  }
-
-  if (!item.isDir) router.push({ path: item.path, query: { ...route.query, mode: 'preview' } })
+  else router.push({ path: encodePathParts(item.path), query: { ...route.query, mode: 'preview' } })
 }
 
 const previewRelative = async (offset) => {
   const next = selectableFiles.value[selectedIndex.value + offset]
   if (next) {
-    router.push({ path: next.path, query: { ...route.query, mode: 'preview' } })
+    router.push({ path: encodePathParts(next.path), query: { ...route.query, mode: 'preview' } })
     return
   }
 
@@ -590,7 +586,7 @@ const previewRelative = async (offset) => {
   if (targetPage < 1 || targetPage > pagination.value.totalPages) return
   await loadFiles(targetPage)
   const target = offset > 0 ? selectableFiles.value[0] : selectableFiles.value.at(-1)
-  if (target) router.push({ path: target.path, query: { ...route.query, mode: 'preview' } })
+  if (target) router.push({ path: encodePathParts(target.path), query: { ...route.query, mode: 'preview' } })
 }
 
 const processUploadQueue = async () => {
@@ -881,7 +877,7 @@ const locateFile = async (path, mode = 'highlight', sortParams = {}) => {
   if (mode === 'preview' && data.file) selectedFile.value = data.file
   else if (mode === 'download' && data.file) {
     downloadFile(data.file)
-    router.replace({ path: data.file.path, query: { ...route.query, mode: undefined } })
+    router.replace({ path: encodePathParts(data.file.path), query: { ...route.query, mode: undefined } })
   } else selectedFile.value = null
 }
 
@@ -1007,7 +1003,7 @@ const closeViewer = () => {
   selectedFile.value = null
   if (isLayoutDebug) return
 
-  router.push({ path: currentDir.value, query: { ...route.query, mode: undefined } })
+  router.push({ path: encodePathParts(currentDir.value), query: { ...route.query, mode: undefined } })
 }
 
 onMounted(() => {
