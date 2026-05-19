@@ -124,7 +124,7 @@ const handleKeyDown = (e) => {
       :language="resolvedLang"
       :options="{
         readOnly: false,
-        minimap: { enabled: true },
+        minimap: { enabled: false },
         scrollBeyondLastLine: false,
         fontSize: 14,
         fontFamily: 'Consolas, monospace'
