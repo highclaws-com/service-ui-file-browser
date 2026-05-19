@@ -18,47 +18,47 @@
 
       <template #end>
         <div class="toolbar-actions">
-          <div v-if="selectedItem || clipboardItem" class="toolbar-action-group selected-actions">
+          <div v-if="selectedRealItem || (clipboardItem && !selectedItem)" class="toolbar-action-group selected-actions">
             <Button
-              v-if="selectedItem && !selectedItem.isDir"
+              v-if="selectedRealItem && !selectedRealItem.isDir"
               icon="pi pi-download"
               severity="secondary"
-              @click="downloadFile(selectedItem)"
+              @click="downloadFile(selectedRealItem)"
               v-tooltip="t('download')"
             />
             <Button
-              v-if="selectedItem && !selectedItem.isDir"
+              v-if="selectedRealItem && !selectedRealItem.isDir"
               icon="pi pi-copy"
               severity="secondary"
               @click="copySelectedItem"
               v-tooltip="t('copy')"
             />
             <Button
-              v-if="selectedItem"
+              v-if="selectedRealItem"
               icon="pi pi-file-export"
               severity="secondary"
               @click="cutSelectedItem"
               v-tooltip="t('cut')"
             />
             <Button
-              v-if="selectedItem"
+              v-if="selectedRealItem"
               icon="pi pi-pencil"
               severity="secondary"
-              @click="startRename(selectedItem)"
+              @click="startRename(selectedRealItem)"
               v-tooltip="t('rename')"
             />
             <Button
-              v-if="selectedItem && !selectedItem.isDir"
+              v-if="selectedRealItem && !selectedRealItem.isDir"
               icon="pi pi-tags"
               severity="secondary"
-              @click="startEditPathTags(selectedItem)"
+              @click="startEditPathTags(selectedRealItem)"
               v-tooltip="t('path_tags')"
             />
             <Button
-              v-if="selectedItem"
+              v-if="selectedRealItem"
               icon="pi pi-trash"
               severity="danger"
-              @click="deleteItem(selectedItem)"
+              @click="deleteItem(selectedRealItem)"
               v-tooltip="t('delete')"
             />
             <Button
@@ -69,7 +69,7 @@
               v-tooltip="t('paste')"
             />
           </div>
-          <div class="toolbar-action-group general-actions" :class="{ 'hide-on-mobile-selection': selectedItem || clipboardItem }">
+          <div class="toolbar-action-group general-actions" :class="{ 'hide-on-mobile-selection': selectedRealItem || clipboardItem }">
             <Button :label="t('refresh')" icon="pi pi-refresh" severity="secondary" @click="handleRefresh" />
             <SplitButton :label="t('new')" icon="pi pi-plus" severity="secondary" :model="newOptions" @click="newFolderOpen = true" />
             <FileUpload mode="basic" name="file" multiple customUpload auto chooseIcon="pi pi-upload"
@@ -434,6 +434,7 @@ const tableFiles = computed(() => {
   ]
 })
 
+const selectedRealItem = computed(() => selectedItem.value?.isParentDir ? null : selectedItem.value)
 const selectableFiles = computed(() => files.value.filter((file) => !file.isDir))
 const selectedIndex = computed(() => selectableFiles.value.findIndex((file) => file.path === selectedFile.value?.path))
 const hasNext = computed(() => selectedIndex.value >= 0 && (selectedIndex.value < selectableFiles.value.length - 1 || pagination.value.page < pagination.value.totalPages))
@@ -492,12 +493,6 @@ const selectItem = (item) => {
 
 const queueSelectItem = (data, event) => {
   if (event) event.stopPropagation()
-  if (data.isParentDir) {
-    clearTimeout(selectTimer)
-    openItem(data)
-    return
-  }
-
   clearTimeout(selectTimer)
   selectTimer = setTimeout(() => selectItem(data), 220)
 }
