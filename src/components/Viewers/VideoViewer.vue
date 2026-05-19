@@ -11,6 +11,49 @@ const props = defineProps({
 const artRef = ref(null);
 let art = null;
 let hls = null;
+let lastTap = { side: null, time: 0 };
+const SEEK_BACKWARD_SECONDS = 15;
+const SEEK_FORWARD_SECONDS = 15;
+const DOUBLE_TAP_MS = 400;
+
+const seekRelative = (seconds) => {
+  const video = art?.video;
+  if (!video) return;
+
+  const nextTime = Math.max(video.currentTime + seconds, 0);
+  video.currentTime = Number.isFinite(video.duration)
+    ? Math.min(nextTime, video.duration)
+    : nextTime;
+};
+
+const handleTapZone = (side) => {
+  const now = Date.now();
+  if (lastTap.side === side && now - lastTap.time <= DOUBLE_TAP_MS) {
+    seekRelative(side === 'left' ? -SEEK_BACKWARD_SECONDS : SEEK_FORWARD_SECONDS);
+    lastTap = { side: null, time: 0 };
+    return;
+  }
+
+  lastTap = { side, time: now };
+};
+
+const handleViewerTap = (event) => {
+  if (event.target.closest('.art-bottom, .art-controls, .art-progress')) return;
+
+  const rect = artRef.value?.getBoundingClientRect();
+  if (!rect) return;
+
+  const x = event.clientX - rect.left;
+  if (x < rect.width / 3) {
+    event.preventDefault();
+    event.stopPropagation();
+    handleTapZone('left');
+  } else if (x > rect.width * 2 / 3) {
+    event.preventDefault();
+    event.stopPropagation();
+    handleTapZone('right');
+  }
+};
 
 onMounted(() => {
   if (artRef.value) {
@@ -78,7 +121,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="h-full w-full bg-black relative">
+  <div class="h-full w-full bg-black relative" @click.capture="handleViewerTap">
     <div ref="artRef" class="w-full h-full absolute inset-0"></div>
   </div>
 </template>
