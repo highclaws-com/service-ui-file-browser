@@ -400,11 +400,18 @@ const handleBackdropClick = (event) => {
   }
 
   .viewer-header {
+    flex-wrap: wrap;
     gap: 0.75rem;
   }
 
   .viewer-title {
+    order: 3;
+    flex-basis: 100%;
     gap: 0.25rem;
+  }
+
+  .viewer-file-actions {
+    margin-left: auto;
   }
 
   .fullscreen-toggle {
