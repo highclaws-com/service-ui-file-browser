@@ -10,7 +10,7 @@ import ImageViewer from './ImageViewer.vue';
 import PhotopeaViewer from './PhotopeaViewer.vue';
 import WopiViewer from './WopiViewer.vue';
 import AudioViewer from './AudioViewer.vue';
-import GenericViewer from './GenericViewer.vue';
+import FallbackViewer from './FallbackViewer.vue';
 import MarkdownViewer from './MarkdownViewer.vue';
 
 const props = defineProps({
@@ -265,7 +265,7 @@ const handleBackdropClick = (event) => {
             :file-url="fileUrl"
             :file-name="file.name"
           />
-          <GenericViewer v-else :key="fileUrl" :file="file" :file-url="fileUrl" />
+          <FallbackViewer v-else :key="fileUrl" :file="file" :file-url="fileUrl" />
         </div>
       </div>
     </div>
