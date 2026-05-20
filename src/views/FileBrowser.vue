@@ -1,5 +1,13 @@
 <template>
-  <div class="file-browser-view" @click="clearSelection">
+  <div
+    class="file-browser-view"
+    :class="{ 'drag-over': isDragOver }"
+    @click="clearSelection"
+    @dragenter.prevent.stop="onBrowserDragEnter"
+    @dragover.prevent.stop="onBrowserDragOver"
+    @dragleave.prevent.stop="onBrowserDragLeave"
+    @drop.prevent.stop="onBrowserDrop"
+  >
     <Toolbar class="file-browser-toolbar">
       <template #start>
         <div class="path-toolbar-start">
@@ -378,6 +386,8 @@ const clipboardItem = ref(null)
 const uploadQueue = ref(isLayoutDebug ? mockUploadQueue : [])
 const uploadWindowVisible = ref(isLayoutDebug)
 const isUploading = ref(false)
+const isDragOver = ref(false)
+let browserDragDepth = 0
 const highlightedPath = ref('')
 const pagination = ref(isLayoutDebug ? { page: 1, limit: 5, totalItems: mockFiles.length, totalPages: Math.ceil(mockFiles.length / 5) } : { page: 1, limit: 10, totalItems: 0, totalPages: 1 })
 const sortBy = ref('name')
@@ -652,6 +662,32 @@ const uploadFile = ({ files: selected }) => {
   uploadQueue.value.push(...uploadItems)
   uploadWindowVisible.value = true
   if (uploadItems.some((item) => item.status === 'pending')) processUploadQueue()
+}
+
+const isFileDrag = (event) => Array.from(event.dataTransfer?.types || []).includes('Files')
+
+const onBrowserDragEnter = (event) => {
+  if (!isFileDrag(event)) return
+  browserDragDepth += 1
+  isDragOver.value = true
+}
+
+const onBrowserDragOver = (event) => {
+  if (!isFileDrag(event)) return
+  event.dataTransfer.dropEffect = 'copy'
+  isDragOver.value = true
+}
+
+const onBrowserDragLeave = (event) => {
+  if (!isFileDrag(event)) return
+  browserDragDepth = Math.max(0, browserDragDepth - 1)
+  if (browserDragDepth === 0) isDragOver.value = false
+}
+
+const onBrowserDrop = (event) => {
+  browserDragDepth = 0
+  isDragOver.value = false
+  uploadFile({ files: event.dataTransfer?.files })
 }
 
 const cancelUploadItem = (id) => {
@@ -1020,10 +1056,23 @@ onUnmounted(() => {
 
 <style scoped>
 .file-browser-view {
+  position: relative;
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.file-browser-view.drag-over::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+  z-index: 1100;
+  pointer-events: none;
+  border: 2px dashed var(--p-primary-color);
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--p-primary-color) 18%, var(--p-content-background, var(--p-surface-0)) 82%);
+  opacity: 0.85;
 }
 
 .file-browser-toolbar {
