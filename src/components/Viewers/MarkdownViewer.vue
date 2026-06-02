@@ -6,8 +6,8 @@ import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
 import { FileCode2 } from 'lucide-vue-next';
 import { useTranslation } from 'i18next-vue';
 import Button from 'primevue/button';
-import Message from 'primevue/message';
 import SelectButton from 'primevue/selectbutton';
+import { useToast } from 'primevue/usetoast';
 
 const props = defineProps({
   fileUrl: String,
@@ -17,11 +17,11 @@ const props = defineProps({
 });
 
 const { t, i18next } = useTranslation();
+const toast = useToast();
 const code = ref('');
 const originalCode = ref('');
 const loading = ref(true);
 const saving = ref(false);
-const savedSuccess = ref(false);
 const error = ref('');
 const viewMode = ref('preview'); // 'preview' or 'source'
 const viewModeOptions = computed(() => {
@@ -77,7 +77,6 @@ const sendPathToNewChat = () => {
 const saveChanges = async () => {
   if (!hasChanges.value || saving.value) return;
   saving.value = true;
-  savedSuccess.value = false;
   try {
     await axios.put(props.fileUrl, code.value, {
       headers: {
@@ -85,10 +84,7 @@ const saveChanges = async () => {
       }
     });
     originalCode.value = code.value;
-    savedSuccess.value = true;
-    setTimeout(() => {
-      savedSuccess.value = false;
-    }, 3000);
+    toast.add({ severity: 'success', summary: t('success'), detail: t('saved'), life: 2200 });
   } catch (err) {
     console.error('Failed to save file:', err);
     alert('Failed to save file');
@@ -140,14 +136,6 @@ const handleKeyDown = (e) => {
           icon="pi pi-send"
           @click="sendPathToNewChat"
         />
-        <Message
-          v-if="savedSuccess && !hasChanges && !saving"
-          severity="success"
-          size="small"
-          :closable="false"
-        >
-          {{ t('saved') }}
-        </Message>
         <Button
           v-if="hasChanges || saving"
           type="button"
