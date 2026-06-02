@@ -158,7 +158,7 @@ const props = defineProps({
   },
   apiBase: {
     type: String,
-    default: import.meta.env.VITE_HERMES_API_BASE || 'http://localhost/openai-endpoint'
+    default: import.meta.env.VITE_HERMES_API_BASE || '/openai-endpoint'
   }
 })
 
