@@ -107,7 +107,7 @@
         />
         <Button
           :label="isBusy ? t('chat_stop') : t('chat_send')"
-          :icon="isBusy ? 'pi pi-spinner-dotted chat-send-spinner' : 'pi pi-send'"
+          :icon="isBusy ? 'pi pi-stop-circle' : 'pi pi-send'"
           :severity="isBusy ? 'danger' : 'primary'"
           :type="isBusy ? 'button' : 'submit'"
           :disabled="!isBusy && !canSend"
@@ -820,16 +820,6 @@ onMounted(() => {
   width: 100%;
   max-height: 8rem;
   resize: none;
-}
-
-:global(.chat-send-spinner) {
-  animation: chat-spin 0.8s linear infinite;
-}
-
-@keyframes chat-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 @media (max-width: 640px) {
