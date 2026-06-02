@@ -34,54 +34,58 @@
               @click="downloadFile(selectedRealItem)"
               v-tooltip="t('download')"
             />
-            <Button
-              v-if="selectedRealItem && !selectedRealItem.isDir"
-              icon="pi pi-copy"
-              severity="secondary"
-              @click="copySelectedItem"
-              v-tooltip="t('copy')"
-            />
-            <Button
-              v-if="selectedRealItem"
-              icon="pi pi-file-export"
-              severity="secondary"
-              @click="cutSelectedItem"
-              v-tooltip="t('cut')"
-            />
-            <Button
-              v-if="selectedRealItem"
-              icon="pi pi-pencil"
-              severity="secondary"
-              @click="startRename(selectedRealItem)"
-              v-tooltip="t('rename')"
-            />
-            <Button
-              v-if="selectedRealItem && !selectedRealItem.isDir"
-              icon="pi pi-tags"
-              severity="secondary"
-              @click="startEditPathTags(selectedRealItem)"
-              v-tooltip="t('path_tags')"
-            />
-            <Button
-              v-if="selectedRealItem"
-              icon="pi pi-trash"
-              severity="danger"
-              @click="deleteItem(selectedRealItem)"
-              v-tooltip="t('delete')"
-            />
-            <Button
-              v-if="clipboardItem && !selectedItem"
-              icon="pi pi-clipboard"
-              severity="primary"
-              @click="pasteItem"
-              v-tooltip="t('paste')"
-            />
+            <template v-if="!isReadonly">
+              <Button
+                v-if="selectedRealItem && !selectedRealItem.isDir"
+                icon="pi pi-copy"
+                severity="secondary"
+                @click="copySelectedItem"
+                v-tooltip="t('copy')"
+              />
+              <Button
+                v-if="selectedRealItem"
+                icon="pi pi-file-export"
+                severity="secondary"
+                @click="cutSelectedItem"
+                v-tooltip="t('cut')"
+              />
+              <Button
+                v-if="selectedRealItem"
+                icon="pi pi-pencil"
+                severity="secondary"
+                @click="startRename(selectedRealItem)"
+                v-tooltip="t('rename')"
+              />
+              <Button
+                v-if="selectedRealItem && !selectedRealItem.isDir"
+                icon="pi pi-tags"
+                severity="secondary"
+                @click="startEditPathTags(selectedRealItem)"
+                v-tooltip="t('path_tags')"
+              />
+              <Button
+                v-if="selectedRealItem"
+                icon="pi pi-trash"
+                severity="danger"
+                @click="deleteItem(selectedRealItem)"
+                v-tooltip="t('delete')"
+              />
+              <Button
+                v-if="clipboardItem && !selectedItem"
+                icon="pi pi-clipboard"
+                severity="primary"
+                @click="pasteItem"
+                v-tooltip="t('paste')"
+              />
+            </template>
           </div>
           <div class="toolbar-action-group general-actions" :class="{ 'hide-on-mobile-selection': selectedRealItem || clipboardItem }">
             <Button :label="t('refresh')" icon="pi pi-refresh" severity="secondary" @click="handleRefresh" />
-            <SplitButton :label="t('new')" icon="pi pi-plus" severity="secondary" :model="newOptions" @click="newFolderOpen = true" />
-            <FileUpload mode="basic" name="file" multiple customUpload auto chooseIcon="pi pi-upload"
-              :chooseButtonProps="{ severity: 'primary' }" :chooseLabel="t('upload')" @uploader="uploadFile" />
+            <template v-if="!isReadonly">
+              <SplitButton :label="t('new')" icon="pi pi-plus" severity="secondary" :model="newOptions" @click="newFolderOpen = true" />
+              <FileUpload mode="basic" name="file" multiple customUpload auto chooseIcon="pi pi-upload"
+                :chooseButtonProps="{ severity: 'primary' }" :chooseLabel="t('upload')" @uploader="uploadFile" />
+            </template>
           </div>
         </div>
       </template>
@@ -392,6 +396,7 @@ const highlightedPath = ref('')
 const pagination = ref(isLayoutDebug ? { page: 1, limit: 5, totalItems: mockFiles.length, totalPages: Math.ceil(mockFiles.length / 5) } : { page: 1, limit: 10, totalItems: 0, totalPages: 1 })
 const sortBy = ref('name')
 const sortOrder = ref('asc')
+const isReadonly = computed(() => !!route.query.readonly)
 const newFolderOpen = ref(false)
 const folderName = ref('')
 const newFileOpen = ref(false)
@@ -687,7 +692,7 @@ const onBrowserDragLeave = (event) => {
 const onBrowserDrop = (event) => {
   browserDragDepth = 0
   isDragOver.value = false
-  uploadFile({ files: event.dataTransfer?.files })
+  if (!isReadonly.value) uploadFile({ files: event.dataTransfer?.files })
 }
 
 const cancelUploadItem = (id) => {
