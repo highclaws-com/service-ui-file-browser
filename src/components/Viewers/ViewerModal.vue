@@ -18,7 +18,8 @@ const props = defineProps({
   apiBase: String,
   hasNext: Boolean,
   hasPrev: Boolean,
-  currentDir: String
+  currentDir: String,
+  toAgentPath: Function
 });
 
 const emit = defineEmits(['close', 'next', 'prev']);
@@ -35,12 +36,13 @@ const videoPlaybackError = ref('');
 let videoPlaybackRequest = 0;
 
 const copyPath = async () => {
+  const path = props.toAgentPath(props.file.path);
   try {
-    await navigator.clipboard.writeText(props.file.path);
+    await navigator.clipboard.writeText(path);
   } catch {
     // Fallback for insecure contexts
     const ta = document.createElement('textarea');
-    ta.value = props.file.path;
+    ta.value = path;
     document.body.appendChild(ta);
     ta.select();
     document.execCommand('copy');
@@ -227,7 +229,7 @@ const handleBackdropClick = (event) => {
             v-if="isMarkdown"
             :key="fileUrl"
             :file-url="fileUrl"
-            :file-path="file.path"
+            :file-path="toAgentPath(file.path)"
             :current-dir="currentDir"
             :api-base="apiBase"
           />

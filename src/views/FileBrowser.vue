@@ -254,6 +254,7 @@
       :hasNext="hasNext"
       :hasPrev="hasPrev"
       :currentDir="currentDir"
+      :toAgentPath="toAgentPath"
       @close="closeViewer"
       @next="previewRelative(1)"
       @prev="previewRelative(-1)"
