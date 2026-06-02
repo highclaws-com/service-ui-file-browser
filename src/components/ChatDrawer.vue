@@ -3,7 +3,7 @@
     icon="pi pi-microchip-ai"
     text
     rounded
-    :aria-label="t('chat_title')"
+    :aria-label="t('sessions_title')"
     @click="visible = true"
   />
 
@@ -39,7 +39,7 @@
       </div>
     </template>
 
-    <section class="hermes-chat" :aria-label="t('chat_title')">
+    <section class="ai-session-panel" :aria-label="t('sessions_title')">
       <div ref="scrollArea" class="message-list">
         <article v-for="message in messages" :key="message.id" class="message" :class="`message-${message.role}`">
           <Avatar
@@ -495,7 +495,7 @@ const sendMessage = async () => {
     })
 
     if (!response.ok || !response.body) {
-      throw new Error(await response.text() || `AI chat request failed with ${response.status}`)
+      throw new Error(await response.text() || `API request failed with ${response.status}`)
     }
 
     const sessionId = response.headers.get('X-Hermes-Session-Id')
@@ -615,7 +615,7 @@ onMounted(() => {
   font-weight: 600;
 }
 
-.hermes-chat {
+.ai-session-panel {
   display: grid;
   grid-template-rows: 1fr auto;
   height: 100%;
