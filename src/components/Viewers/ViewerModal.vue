@@ -227,6 +227,7 @@ const handleBackdropClick = (event) => {
             v-if="isMarkdown"
             :key="fileUrl"
             :file-url="fileUrl"
+            :file-path="file.path"
             :current-dir="currentDir"
             :api-base="apiBase"
           />

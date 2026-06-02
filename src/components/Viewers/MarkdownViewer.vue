@@ -3,12 +3,15 @@ import { ref, onMounted, computed } from 'vue';
 import axios from 'axios';
 import MarkdownIt from 'markdown-it';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
-import { FileCode2, Save, Check } from 'lucide-vue-next';
+import { FileCode2 } from 'lucide-vue-next';
 import { useTranslation } from 'i18next-vue';
+import Button from 'primevue/button';
+import Message from 'primevue/message';
 import SelectButton from 'primevue/selectbutton';
 
 const props = defineProps({
   fileUrl: String,
+  filePath: String,
   currentDir: String,
   apiBase: String
 });
@@ -63,6 +66,13 @@ const renderedHtml = computed(() => {
 const hasChanges = computed(() => {
   return code.value !== originalCode.value;
 });
+
+const sendPathToNewChat = () => {
+  if (!props.filePath) return;
+  document.dispatchEvent(new CustomEvent('chat-send-message', {
+    detail: { message: props.filePath }
+  }));
+};
 
 const saveChanges = async () => {
   if (!hasChanges.value || saving.value) return;
@@ -124,23 +134,29 @@ const handleKeyDown = (e) => {
       </div>
 
       <div class="flex items-center space-x-2">
-        <div 
-          v-if="savedSuccess && !hasChanges && !saving" 
-          class="flex items-center px-3 py-1.5 bg-green-600/20 text-green-400 rounded-md text-sm font-medium"
+        <Button
+          v-if="!hasChanges && !saving"
+          :label="t('send_to_ai')"
+          icon="pi pi-send"
+          @click="sendPathToNewChat"
+        />
+        <Message
+          v-if="savedSuccess && !hasChanges && !saving"
+          severity="success"
+          size="small"
+          :closable="false"
         >
-          <Check class="w-4 h-4 mr-1.5" />
-          Saved
-        </div>
-        <button 
+          {{ t('saved') }}
+        </Message>
+        <Button
           v-if="hasChanges || saving"
-          @click="saveChanges" 
+          type="button"
+          @click="saveChanges"
           :disabled="saving"
-          class="flex items-center px-4 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-md transition-colors font-medium text-sm"
-        >
-          <div v-if="saving" class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-          <Save v-else class="w-4 h-4 mr-1.5" />
-          {{ saving ? 'Saving...' : 'Save' }}
-        </button>
+          :loading="saving"
+          icon="pi pi-save"
+          :label="saving ? t('saving') : t('save')"
+        />
       </div>
     </div>
 
@@ -156,8 +172,8 @@ const handleKeyDown = (e) => {
       </div>
 
       <!-- Preview Mode -->
-      <div 
-        v-if="viewMode === 'preview' && !loading && !error" 
+      <div
+        v-if="viewMode === 'preview' && !loading && !error"
         class="h-full w-full overflow-auto bg-white text-gray-900 p-8 md:p-12"
       >
         <div class="max-w-4xl mx-auto markdown-body" v-html="renderedHtml"></div>

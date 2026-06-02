@@ -7,12 +7,13 @@
     @click="visible = true"
   />
 
-  <Drawer
-    v-model:visible="visible"
-    position="right"
-    class="file-browser-chat-drawer"
-    :style="{ width: 'min(100vw, 36rem)' }"
-  >
+    <Drawer
+      v-model:visible="visible"
+      position="right"
+      class="file-browser-chat-drawer"
+      :baseZIndex="2000"
+      :style="{ width: 'min(100vw, 36rem)' }"
+    >
     <template #header>
       <div class="chat-drawer-header">
         <Button
@@ -126,7 +127,7 @@
 
 <script setup>
 import { createParser } from 'eventsource-parser'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -477,6 +478,20 @@ const stopResponse = () => {
   abortController?.abort()
 }
 
+const handleExternalSendMessage = async (event) => {
+  const message = String(event.detail?.message || '').trim()
+  visible.value = true
+
+  if (!message) {
+    error.value = t('chat_empty_message')
+    return
+  }
+
+  newChat()
+  input.value = message
+  await sendMessage()
+}
+
 const sendMessage = async () => {
   const text = input.value.trim()
   if (!text || isBusy.value) return
@@ -550,6 +565,11 @@ watch(visible, (isVisible) => {
 
 onMounted(() => {
   fetchSessions()
+  document.addEventListener('chat-send-message', handleExternalSendMessage)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('chat-send-message', handleExternalSendMessage)
 })
 </script>
 

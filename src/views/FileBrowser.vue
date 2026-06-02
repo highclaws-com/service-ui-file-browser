@@ -350,7 +350,7 @@ const mockFiles = [
   { name: 'profile.png', isDir: false, size: 524288, ext: 'png', mtime: new Date().toISOString(), tags: [] },
   { name: 'data.csv', isDir: false, size: 2048, ext: 'csv', mtime: '2022-12-05T16:00:00Z', tags: ['[archive]'] },
   { name: 'script.js', isDir: false, size: 4096, ext: 'js', mtime: new Date(Date.now() - 3600000).toISOString() },
-  { name: 'notes.txt', isDir: false, size: 1024, ext: 'txt', mtime: new Date(Date.now() - 86400000).toISOString(), tags: [] }
+  { name: 'notes.md', isDir: false, size: 1024, ext: 'md', mtime: new Date(Date.now() - 86400000).toISOString(), tags: [] }
 ].map(f => ({ ...f, path: `${mockDir}/${f.name}` }))
 
 const mockTagsData = {
