@@ -12,7 +12,7 @@
   "cancel_upload": "取消上传",
   "remove": "移除",
   "upload_cancelled": "上传已取消",
-  "upload_failed": "上传失败",
+  "upload_failed": "上传失败，请稍后重试。",
   "max_upload_files": "只会上传前 5 个文件。",
   "upload_file_too_large": "{{name}} 超过 {{limit}}。",
   "search_placeholder": "搜索本地文件",
@@ -71,7 +71,7 @@
     "FILE_NOT_FOUND": "文件或文件夹已不存在。",
     "FILE_CONFLICT": "文件操作发生冲突，无法完成。",
     "FILE_TOO_LARGE": "文件过大。",
-    "FILE_OPERATION_FAILED": "文件操作失败。"
+    "FILE_OPERATION_FAILED": "文件操作失败，请稍后重试。"
   },
   "created": "已创建",
   "renamed": "已重命名",
@@ -88,8 +88,8 @@
   "chat_send": "发送",
   "chat_stop": "中断",
   "chat_empty_message": "消息为空。",
-  "chat_request_failed": "请求失败",
-  "chat_response_failed": "API 响应失败。",
+  "chat_session_load_failed": "无法加载此对话。",
+  "chat_response_failed": "AI 模型未设置或暂不可用。",
   "chat_tool_fallback": "工具",
   "chat_tool_input": "输入",
   "chat_tool_output": "输出",

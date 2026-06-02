@@ -97,7 +97,6 @@
         </article>
 
         <Message v-if="error" severity="error" icon="pi pi-exclamation-triangle" closable @close="error = ''">
-          <strong>{{ t('chat_request_failed') }}</strong>
           <span class="error-text">{{ error }}</span>
         </Message>
       </div>
@@ -387,7 +386,8 @@ const handleResponsesEvent = (eventType, rawData, assistantMessage) => {
   }
 
   if (eventType === 'response.failed') {
-    error.value = data.error?.message || t('chat_response_failed')
+    console.error('AI response failed:', data.error || data)
+    error.value = t('chat_response_failed')
   }
 }
 
@@ -463,7 +463,8 @@ const loadSession = async (sessionId) => {
       }
     }
   } catch (e) {
-    error.value = e.message || String(e)
+    console.error('Failed to load chat session:', e)
+    error.value = t('chat_session_load_failed')
   }
 }
 
@@ -541,7 +542,8 @@ const sendMessage = async () => {
     await fetchSessions()
   } catch (requestError) {
     if (requestError.name !== 'AbortError') {
-      error.value = requestError.message || String(requestError)
+      console.error('AI request failed:', requestError)
+      error.value = t('chat_response_failed')
     }
   } finally {
     if (assistantMessage.parts.length === 0) {

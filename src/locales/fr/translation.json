@@ -12,7 +12,7 @@
   "cancel_upload": "Annuler l'importation",
   "remove": "Retirer",
   "upload_cancelled": "Importation annulée",
-  "upload_failed": "Échec de l'importation",
+  "upload_failed": "Échec de l'importation. Veuillez réessayer plus tard.",
   "max_upload_files": "Seuls les 5 premiers fichiers seront importés.",
   "upload_file_too_large": "{{name}} dépasse {{limit}}.",
   "search_placeholder": "Rechercher des fichiers locaux",
@@ -71,7 +71,7 @@
     "FILE_NOT_FOUND": "Le fichier ou dossier n'existe plus.",
     "FILE_CONFLICT": "L'opération n'a pas pu être effectuée en raison d'un conflit.",
     "FILE_TOO_LARGE": "Le fichier est trop volumineux.",
-    "FILE_OPERATION_FAILED": "L'opération sur le fichier a échoué."
+    "FILE_OPERATION_FAILED": "L'opération sur le fichier a échoué. Veuillez réessayer plus tard."
   },
   "created": "Créé",
   "renamed": "Renommé",
@@ -88,8 +88,8 @@
   "chat_send": "Envoyer",
   "chat_stop": "Interrompre",
   "chat_empty_message": "Le message est vide.",
-  "chat_request_failed": "Échec de la requête",
-  "chat_response_failed": "La réponse de l'API a échoué.",
+  "chat_session_load_failed": "Impossible de charger cette session.",
+  "chat_response_failed": "Le modèle d'IA n'est pas configuré ou est temporairement indisponible.",
   "chat_tool_fallback": "Outil",
   "chat_tool_input": "Entrée",
   "chat_tool_output": "Sortie",

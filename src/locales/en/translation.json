@@ -12,7 +12,7 @@
   "cancel_upload": "Cancel upload",
   "remove": "Remove",
   "upload_cancelled": "Upload cancelled",
-  "upload_failed": "Upload failed",
+  "upload_failed": "Upload failed. Please try again later.",
   "max_upload_files": "Only the first 5 files will be uploaded.",
   "upload_file_too_large": "{{name}} is larger than {{limit}}.",
   "search_placeholder": "Search local files",
@@ -71,7 +71,7 @@
     "FILE_NOT_FOUND": "The file or folder no longer exists.",
     "FILE_CONFLICT": "The file operation could not be completed because of a conflict.",
     "FILE_TOO_LARGE": "The file is too large.",
-    "FILE_OPERATION_FAILED": "The file operation failed."
+    "FILE_OPERATION_FAILED": "The file operation failed. Please try again later."
   },
   "created": "Created",
   "renamed": "Renamed",
@@ -88,8 +88,8 @@
   "chat_send": "Send",
   "chat_stop": "Interrupt",
   "chat_empty_message": "Message is empty.",
-  "chat_request_failed": "Request failed",
-  "chat_response_failed": "API response failed.",
+  "chat_session_load_failed": "Unable to load this session.",
+  "chat_response_failed": "The AI model is not set up or is temporarily unavailable.",
   "chat_tool_fallback": "Tool",
   "chat_tool_input": "Input",
   "chat_tool_output": "Output",
