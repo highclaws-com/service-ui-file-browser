@@ -88,7 +88,7 @@
     </Toolbar>
 
     <div v-if="isEmptyFolder" class="placeholder-container">
-      <img :src="folderEmptyPlaceholder" :alt="t('empty')" class="placeholder-image" />
+      <img :src="emptyFolderPlaceholder" :alt="t('empty')" class="placeholder-image" />
       <Button
         v-if="currentDir !== '/'"
         :label="t('go_up')"
@@ -300,7 +300,7 @@ import Toolbar from 'primevue/toolbar'
 import Tooltip from 'primevue/tooltip'
 import UploadStatusWindow from '../components/UploadStatusWindow.vue'
 import ViewerModal from '../components/Viewers/ViewerModal.vue'
-import folderEmptyPlaceholder from '../assets/folder-cute-empty.png'
+import emptyFolderPlaceholder from '../assets/empty-folder-placeholder.png'
 import { triggerReindex } from '../reindex'
 
 import dayjs from 'dayjs'
