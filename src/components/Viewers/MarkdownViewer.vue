@@ -170,7 +170,7 @@ const handleKeyDown = (e) => {
         language="markdown"
         :options="{
           readOnly: false,
-          minimap: { enabled: true },
+          minimap: { enabled: false },
           scrollBeyondLastLine: false,
           fontSize: 14,
           fontFamily: 'Consolas, monospace'
