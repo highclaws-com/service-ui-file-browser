@@ -1047,10 +1047,12 @@ onMounted(() => {
     selectedFile.value = selectableFiles.value[0] || null
   }
   document.addEventListener('app-background-click', clearSelection)
+  document.addEventListener('file-browser-refresh', handleRefresh)
 })
 onUnmounted(() => {
   clearTimeout(selectTimer)
   document.removeEventListener('app-background-click', clearSelection)
+  document.removeEventListener('file-browser-refresh', handleRefresh)
 })
 </script>
 

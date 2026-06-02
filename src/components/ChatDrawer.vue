@@ -1,0 +1,802 @@
+<template>
+  <Button
+    icon="pi pi-microchip-ai"
+    text
+    rounded
+    :aria-label="t('chat_title')"
+    @click="visible = true"
+  />
+
+  <Drawer
+    v-model:visible="visible"
+    position="right"
+    class="file-browser-chat-drawer"
+    :style="{ width: 'min(100vw, 36rem)' }"
+  >
+    <template #header>
+      <div class="chat-drawer-header">
+        <Button
+          type="button"
+          icon="pi pi-ellipsis-v"
+          text
+          rounded
+          aria-haspopup="true"
+          aria-controls="chat_session_menu"
+          @click="toggleSessionMenu"
+        />
+        <Menu ref="sessionMenu" id="chat_session_menu" :model="sessionMenuItems" :popup="true">
+          <template #item="{ item, props }">
+            <a v-bind="props.action" class="chat-session-menu-item">
+              <span v-if="item.icon" :class="item.icon" />
+              <span class="chat-session-menu-text">
+                <span class="chat-session-menu-title">{{ item.label }}</span>
+                <span v-if="item.timeLabel" class="chat-session-menu-time">{{ item.timeLabel }}</span>
+              </span>
+            </a>
+          </template>
+        </Menu>
+        <span class="chat-session-title">{{ currentSessionTitle }}</span>
+      </div>
+    </template>
+
+    <section class="hermes-chat" :aria-label="t('chat_title')">
+      <div ref="scrollArea" class="message-list">
+        <article v-for="message in messages" :key="message.id" class="message" :class="`message-${message.role}`">
+          <Avatar
+            v-if="message.role !== 'user'"
+            icon="pi pi-microchip-ai"
+            shape="circle"
+            class="message-avatar assistant-avatar"
+          />
+          <div class="message-stack">
+            <template v-for="part in message.parts" :key="part.id">
+              <div v-if="part.type === 'text' && hasVisibleText(part.text)" class="message-bubble">
+                <p class="message-text">{{ cleanText(part.text) }}</p>
+              </div>
+
+              <Panel v-else-if="part.type === 'tool'" class="tool-bubble" toggleable collapsed>
+                <template #header>
+                  <div class="tool-heading">
+                    <i class="pi pi-wrench" aria-hidden="true" />
+                    <span>{{ part.name || t('chat_tool_fallback') }}</span>
+                    <Tag :value="toolState(part.status)" :severity="toolSeverity(part.status)" rounded />
+                  </div>
+                </template>
+
+                <Panel v-if="part.input !== undefined" :header="t('chat_tool_input')" class="tool-section">
+                  <div class="json-block"><ChatMsgJsonRenderer :value="part.input" /></div>
+                </Panel>
+
+                <Panel v-if="part.output !== undefined" :header="t('chat_tool_output')" class="tool-section">
+                  <div class="json-block"><ChatMsgJsonRenderer :value="part.output" /></div>
+                </Panel>
+              </Panel>
+            </template>
+          </div>
+          <Avatar
+            v-if="message.role === 'user'"
+            icon="pi pi-user"
+            shape="circle"
+            class="message-avatar user-avatar"
+          />
+        </article>
+
+        <Message v-if="error" severity="error" icon="pi pi-exclamation-triangle" closable @close="error = ''">
+          <strong>{{ t('chat_request_failed') }}</strong>
+          <span class="error-text">{{ error }}</span>
+        </Message>
+      </div>
+
+      <form class="composer" @submit.prevent="sendMessage">
+        <Textarea
+          v-model="input"
+          fluid
+          autoResize
+          rows="1"
+          :disabled="isBusy"
+          :placeholder="t('chat_placeholder')"
+          @keydown.enter.exact.prevent="sendMessage"
+        />
+        <Button
+          :label="isBusy ? t('chat_stop') : t('chat_send')"
+          :icon="isBusy ? 'pi pi-spinner-dotted chat-send-spinner' : 'pi pi-send'"
+          :severity="isBusy ? 'danger' : 'primary'"
+          :type="isBusy ? 'button' : 'submit'"
+          :disabled="!isBusy && !canSend"
+          @click="isBusy && stopResponse()"
+        />
+      </form>
+    </section>
+  </Drawer>
+</template>
+
+<script setup>
+import { createParser } from 'eventsource-parser'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useTranslation } from 'i18next-vue'
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
+import 'dayjs/locale/zh-cn'
+import 'dayjs/locale/fr'
+import 'dayjs/locale/ja'
+import Avatar from 'primevue/avatar'
+import Button from 'primevue/button'
+import Drawer from 'primevue/drawer'
+import Menu from 'primevue/menu'
+import Message from 'primevue/message'
+import Panel from 'primevue/panel'
+import Tag from 'primevue/tag'
+import Textarea from 'primevue/textarea'
+import ChatMsgJsonRenderer from './ChatMsgJsonRenderer.vue'
+
+dayjs.extend(relativeTime)
+
+const props = defineProps({
+  apiKey: {
+    type: String,
+    default: import.meta.env.VITE_HERMES_API_KEY || 'hermes-api-server-key'
+  },
+  model: {
+    type: String,
+    default: import.meta.env.VITE_HERMES_MODEL || 'hermes-agent'
+  },
+  apiBase: {
+    type: String,
+    default: import.meta.env.VITE_HERMES_API_BASE || 'http://localhost/openai-endpoint'
+  }
+})
+
+const { t, i18next } = useTranslation()
+
+watch(() => i18next?.language, (lang) => {
+  if (lang === 'zh') dayjs.locale('zh-cn')
+  else if (lang === 'fr') dayjs.locale('fr')
+  else if (lang === 'ja') dayjs.locale('ja')
+  else dayjs.locale('en')
+}, { immediate: true })
+
+const visible = ref(false)
+const input = ref('')
+const error = ref('')
+const isBusy = ref(false)
+const messages = ref([])
+const scrollArea = ref(null)
+const sessions = ref([])
+const activeSessionId = ref(null)
+const sessionMenu = ref(null)
+let currentConversationId = null
+let abortController = null
+let nextId = 0
+
+const canSend = computed(() => input.value.trim().length > 0 && !isBusy.value)
+
+const recentSessions = computed(() => sessions.value.slice(0, 5))
+
+const currentSessionTitle = computed(() => {
+  const activeSession = sessions.value.find((session) => session.id === activeSessionId.value)
+  return activeSession?.preview || activeSession?.title || t('chat_new')
+})
+
+const truncateSessionTitle = (session) => {
+  const title = session.preview || session.title || session.id
+  return title.length > 48 ? `${title.slice(0, 47)}...` : title
+}
+
+const sessionMenuItems = computed(() => {
+  const items = [
+    { label: t('chat_new'), icon: 'pi pi-plus', command: newChat }
+  ]
+
+  if (recentSessions.value.length) {
+    items.push({ separator: true })
+    items.push(...recentSessions.value.map((session) => ({
+      label: truncateSessionTitle(session),
+      timeLabel: session.last_active ? dayjs.unix(session.last_active).fromNow() : '',
+      icon: session.id === activeSessionId.value ? 'pi pi-circle-fill active-session-dot' : 'pi pi-history',
+      command: () => loadSession(session.id)
+    })))
+  } else {
+    items.push({ label: t('chat_no_recent_sessions'), icon: 'pi pi-info-circle', disabled: true })
+  }
+
+  return items
+})
+
+const uid = (prefix) => {
+  if (globalThis.crypto?.randomUUID) {
+    return `${prefix}_${globalThis.crypto.randomUUID()}`
+  }
+
+  nextId += 1
+  return `${prefix}_${Date.now().toString(36)}_${nextId.toString(36)}`
+}
+
+const safeJsonParse = (value) => {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return null
+  }
+}
+
+const parseMaybeJson = (value) => {
+  if (typeof value !== 'string') return value
+  return safeJsonParse(value) ?? value
+}
+
+const parseToolOutput = (output) => {
+  if (!Array.isArray(output)) return parseMaybeJson(output)
+
+  const text = output
+    .map((part) => part?.text || part?.output_text || '')
+    .filter(Boolean)
+    .join('\n')
+
+  return parseMaybeJson(text || output)
+}
+
+const cleanText = (text) => {
+  return String(text ?? '').replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '')
+}
+
+const hasVisibleText = (text) => {
+  return cleanText(text).trim().length > 0
+}
+
+const toolState = (status) => {
+  if (status === 'running') return t('chat_tool_status_running')
+  if (status === 'completed') return t('chat_tool_status_completed')
+  if (status === 'failed') return t('chat_tool_status_failed')
+  return status || t('chat_tool_fallback')
+}
+
+const toolSeverity = (status) => {
+  if (status === 'running') return 'info'
+  if (status === 'completed') return 'success'
+  if (status === 'failed') return 'danger'
+  return 'secondary'
+}
+
+const isNearBottom = () => {
+  const el = scrollArea.value
+  if (!el) return true
+  return el.scrollHeight - el.scrollTop - el.clientHeight < 96
+}
+
+const snapToBottom = async () => {
+  await nextTick()
+  const el = scrollArea.value
+  if (el) el.scrollTop = el.scrollHeight
+}
+
+const addMessage = (role, parts) => {
+  const shouldSnap = isNearBottom()
+  const message = {
+    id: uid('message'),
+    role,
+    parts: parts.map((part) => ({ id: uid(part.type), ...part }))
+  }
+  messages.value.push(message)
+  if (shouldSnap) snapToBottom()
+  return messages.value[messages.value.length - 1]
+}
+
+const upsertToolPart = (message, callId, patch) => {
+  const id = callId || uid('tool')
+  let part = message.parts.find((entry) => entry.type === 'tool' && entry.callId === id)
+  if (!part) {
+    part = { id: uid('tool'), type: 'tool', callId: id, status: 'running' }
+    message.parts.push(part)
+  }
+  Object.assign(part, patch)
+}
+
+const appendTextDelta = (message, data) => {
+  const shouldSnap = isNearBottom()
+  const lastPart = message.parts[message.parts.length - 1]
+  if (lastPart?.type === 'text') {
+    lastPart.text += data.delta
+    if (shouldSnap) snapToBottom()
+    return
+  }
+
+  message.parts.push({
+    id: uid('text'),
+    type: 'text',
+    text: data.delta
+  })
+  if (shouldSnap) snapToBottom()
+}
+
+const upsertStreamOutputPart = (message, data, patch) => {
+  const shouldSnap = isNearBottom()
+  const outputIndex = data.output_index ?? data.item?.id ?? uid('stream_item')
+  const part = message.parts.find((entry) => entry.streamOutputIndex === outputIndex)
+  if (part) {
+    Object.assign(part, patch)
+    if (shouldSnap) snapToBottom()
+    return
+  }
+
+  message.parts.push({
+    id: uid('tool'),
+    type: 'tool',
+    ...patch,
+    streamOutputIndex: outputIndex
+  })
+  if (shouldSnap) snapToBottom()
+}
+
+const handleOutputItem = (eventType, data, assistantMessage) => {
+  const item = data.item
+  if (!item || item.type === 'message') return
+
+  if (item.type === 'function_call') {
+    upsertStreamOutputPart(assistantMessage, data, {
+      callId: item.call_id || item.id,
+      name: item.name,
+      status: item.status === 'completed' ? 'completed' : 'running',
+      input: parseMaybeJson(item.arguments)
+    })
+  }
+
+  if (item.type === 'function_call_output') {
+    upsertStreamOutputPart(assistantMessage, data, {
+      callId: item.call_id || item.id,
+      status: item.status === 'failed' ? 'failed' : 'completed',
+      output: parseToolOutput(item.output)
+    })
+    if (eventType === 'response.output_item.done') {
+      document.dispatchEvent(new CustomEvent('file-browser-refresh'))
+    }
+  }
+}
+
+const handleResponsesEvent = (eventType, rawData, assistantMessage) => {
+  const data = safeJsonParse(rawData)
+  if (!data) return
+
+  if (eventType === 'response.output_text.delta' && data.delta) {
+    appendTextDelta(assistantMessage, data)
+    return
+  }
+
+  if (eventType === 'response.output_item.added' || eventType === 'response.output_item.done') {
+    handleOutputItem(eventType, data, assistantMessage)
+    return
+  }
+
+  if (eventType === 'response.failed') {
+    error.value = data.error?.message || t('chat_response_failed')
+  }
+}
+
+const readResponsesStream = async (body, assistantMessage) => {
+  const decoder = new TextDecoder()
+  const parser = createParser({
+    onEvent: (event) => handleResponsesEvent(event.event, event.data, assistantMessage)
+  })
+
+  for await (const chunk of body) {
+    parser.feed(decoder.decode(chunk, { stream: true }))
+  }
+
+  parser.feed(decoder.decode())
+}
+
+const fetchSessions = async () => {
+  try {
+    const res = await fetch(`${props.apiBase}/api/sessions?source=api_server&limit=5`, {
+      headers: { Authorization: `Bearer ${props.apiKey}` }
+    })
+    if (!res.ok) return
+    const data = await res.json()
+    sessions.value = data.data || []
+  } catch {
+    sessions.value = []
+  }
+}
+
+const loadSession = async (sessionId) => {
+  if (activeSessionId.value === sessionId) return
+  activeSessionId.value = sessionId
+  currentConversationId = sessionId
+  messages.value = []
+  error.value = ''
+
+  try {
+    const res = await fetch(`${props.apiBase}/api/sessions/${sessionId}/messages`, {
+      headers: { Authorization: `Bearer ${props.apiKey}` }
+    })
+    if (!res.ok) throw new Error(`Failed to load session: ${res.status}`)
+    const data = await res.json()
+
+    let currentAssistantMessage = null
+
+    for (const msg of data.data || []) {
+      if (msg.role === 'user') {
+        const text = typeof msg.content === 'string' ? msg.content : ''
+        if (text) addMessage('user', [{ type: 'text', text }])
+        currentAssistantMessage = null
+      } else if (msg.role === 'assistant') {
+        const parts = []
+        const text = typeof msg.content === 'string' ? msg.content : ''
+        if (text) parts.push({ type: 'text', text })
+
+        if (msg.tool_calls) {
+          for (const tc of msg.tool_calls) {
+            parts.push({
+              type: 'tool',
+              callId: tc.id,
+              name: tc.function?.name,
+              status: 'running',
+              input: parseMaybeJson(tc.function?.arguments)
+            })
+          }
+        }
+        currentAssistantMessage = addMessage('assistant', parts)
+      } else if (msg.role === 'tool' && currentAssistantMessage) {
+        upsertToolPart(currentAssistantMessage, msg.tool_call_id, {
+          status: 'completed',
+          output: parseToolOutput(msg.content)
+        })
+      }
+    }
+  } catch (e) {
+    error.value = e.message || String(e)
+  }
+}
+
+const newChat = () => {
+  activeSessionId.value = null
+  currentConversationId = null
+  messages.value = []
+  error.value = ''
+}
+
+const stopResponse = () => {
+  abortController?.abort()
+}
+
+const sendMessage = async () => {
+  const text = input.value.trim()
+  if (!text || isBusy.value) return
+
+  addMessage('user', [{ type: 'text', text }])
+  const assistantMessage = addMessage('assistant', [])
+
+  input.value = ''
+  error.value = ''
+  isBusy.value = true
+  abortController = new AbortController()
+
+  try {
+    if (!currentConversationId) {
+      currentConversationId = uid('conv')
+    }
+
+    const body = {
+      model: props.model,
+      stream: true,
+      store: true,
+      input: [{ role: 'user', content: text }],
+      conversation: currentConversationId
+    }
+
+    const response = await fetch(`${props.apiBase}/v1/responses`, {
+      method: 'POST',
+      signal: abortController.signal,
+      headers: {
+        Accept: 'text/event-stream',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${props.apiKey}`
+      },
+      body: JSON.stringify(body)
+    })
+
+    if (!response.ok || !response.body) {
+      throw new Error(await response.text() || `AI chat request failed with ${response.status}`)
+    }
+
+    const sessionId = response.headers.get('X-Hermes-Session-Id')
+    if (sessionId && !activeSessionId.value) {
+      activeSessionId.value = sessionId
+    }
+
+    await readResponsesStream(response.body, assistantMessage)
+    await fetchSessions()
+  } catch (requestError) {
+    if (requestError.name !== 'AbortError') {
+      error.value = requestError.message || String(requestError)
+    }
+  } finally {
+    if (assistantMessage.parts.length === 0) {
+      messages.value = messages.value.filter((message) => message.id !== assistantMessage.id)
+    }
+    isBusy.value = false
+    abortController = null
+  }
+}
+
+const toggleSessionMenu = (event) => {
+  fetchSessions()
+  sessionMenu.value.toggle(event)
+}
+
+watch(visible, (isVisible) => {
+  if (isVisible) {
+    fetchSessions()
+  }
+})
+
+onMounted(() => {
+  fetchSessions()
+})
+</script>
+
+<style scoped>
+:global(.file-browser-chat-drawer .p-drawer-content) {
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+:global(.file-browser-chat-drawer) {
+  --chat-bubble-user-bg: var(--p-primary-50);
+  --chat-bubble-user-color: var(--p-primary-800);
+  --chat-bubble-assistant-bg: var(--p-content-hover-background);
+  --chat-bubble-assistant-color: var(--p-text-color);
+  background-image: url('../assets/stars.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: var(--p-sky-300);
+}
+
+:global(html.p-dark .file-browser-chat-drawer) {
+  --chat-bubble-user-bg: var(--p-primary-900);
+  --chat-bubble-user-color: var(--p-primary-100);
+  background-color: var(--p-blue-950);
+}
+
+:global(.file-browser-chat-drawer .p-drawer-header) {
+  border-bottom: 1px solid var(--p-toolbar-border-color);
+  background: var(--p-toolbar-background);
+}
+
+:global(#chat_session_menu .p-menu-item-label) {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:global(#chat_session_menu .chat-session-menu-item) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+:global(#chat_session_menu .chat-session-menu-text) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+:global(#chat_session_menu .chat-session-menu-title) {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:global(#chat_session_menu .chat-session-menu-time) {
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+}
+
+:global(#chat_session_menu .active-session-dot) {
+  color: var(--p-green-500);
+  font-size: 0.625rem;
+}
+
+.chat-drawer-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.chat-session-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.hermes-chat {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+}
+
+.message-list {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0.625rem 0;
+}
+
+.message-user {
+  justify-content: flex-end;
+}
+
+.message-assistant,
+.message-system {
+  justify-content: flex-start;
+}
+
+.message-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 86%;
+}
+
+.message-avatar {
+  flex: 0 0 auto;
+}
+
+.assistant-avatar {
+  background: var(--chat-bubble-assistant-bg);
+  color: var(--chat-bubble-assistant-color);
+}
+
+.user-avatar {
+  background: var(--p-primary-50);
+  color: var(--p-primary-800);
+}
+
+:global(html.p-dark) .user-avatar {
+  background: var(--p-primary-800);
+  color: var(--p-primary-50);
+}
+
+.message-bubble {
+  align-self: flex-start;
+  max-width: 100%;
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  box-shadow: var(--p-card-shadow);
+}
+
+.message-user .message-bubble {
+  background: var(--chat-bubble-user-bg);
+  color: var(--chat-bubble-user-color);
+  border: 1px solid var(--p-primary-200);
+}
+
+.message-assistant .message-bubble,
+.message-system .message-bubble {
+  background: var(--chat-bubble-assistant-bg);
+  color: var(--chat-bubble-assistant-color);
+  border: 1px solid var(--p-surface-300);
+}
+
+:global(html.p-dark) .message-bubble {
+  border-color: var(--p-surface-700);
+}
+
+:global(html.p-dark) .message-user .message-bubble {
+  border-color: var(--p-primary-700);
+}
+
+.message-text {
+  margin: 0;
+}
+
+.tool-bubble {
+  overflow: hidden;
+}
+
+.tool-bubble :deep(.p-panel-header) {
+  padding: 0.625rem 0.75rem;
+}
+
+.tool-bubble :deep(.p-panel-content) {
+  padding: 0.625rem 0.75rem;
+}
+
+.tool-heading {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  color: var(--p-text-color);
+  font-weight: 600;
+}
+
+.tool-section {
+  margin-top: 0.5rem;
+  overflow: hidden;
+}
+
+.tool-section :deep(.p-panel-header) {
+  padding: 0.5rem 0.625rem;
+}
+
+.tool-section :deep(.p-panel-content) {
+  padding: 0.625rem;
+}
+
+.json-block,
+.jr :deep(pre) {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.json-block {
+  margin: 0.25rem 0 0;
+}
+
+.error-text {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  border-top: 1px solid var(--p-toolbar-border-color);
+  background: var(--p-toolbar-background);
+  padding: 0.625rem;
+}
+
+:global(html.p-dark) .composer {
+  border-color: var(--p-toolbar-border-color);
+}
+
+.composer :deep(textarea) {
+  width: 100%;
+  max-height: 8rem;
+  resize: none;
+}
+
+:global(.chat-send-spinner) {
+  animation: chat-spin 0.8s linear infinite;
+}
+
+@keyframes chat-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .message-list {
+    padding: 0.75rem;
+  }
+
+  .message-stack {
+    max-width: 92%;
+  }
+
+  .composer {
+    padding: 0.5rem;
+  }
+}
+</style>

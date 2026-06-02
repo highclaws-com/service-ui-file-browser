@@ -24,6 +24,7 @@
           />
           <Button icon="pi pi-language" text rounded :aria-label="t('language')" @click="onLangClick" />
           <Menu ref="langMenu" :model="langItems" :popup="true" />
+          <ChatDrawer />
         </div>
       </template>
     </Toolbar>
@@ -43,6 +44,7 @@ import ConfirmDialog from 'primevue/confirmdialog'
 import Menu from 'primevue/menu'
 import Toast from 'primevue/toast'
 import Toolbar from 'primevue/toolbar'
+import ChatDrawer from './components/ChatDrawer.vue'
 import SearchBar from './components/SearchBar.vue'
 
 const { i18next, t } = useTranslation()
