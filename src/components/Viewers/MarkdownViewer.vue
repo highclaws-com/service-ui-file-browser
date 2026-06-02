@@ -3,7 +3,9 @@ import { ref, onMounted, computed } from 'vue';
 import axios from 'axios';
 import MarkdownIt from 'markdown-it';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
-import { FileCode2, Save, Check, Eye, Code as CodeIcon } from 'lucide-vue-next';
+import { FileCode2, Save, Check } from 'lucide-vue-next';
+import { useTranslation } from 'i18next-vue';
+import SelectButton from 'primevue/selectbutton';
 
 const props = defineProps({
   fileUrl: String,
@@ -11,6 +13,7 @@ const props = defineProps({
   apiBase: String
 });
 
+const { t, i18next } = useTranslation();
 const code = ref('');
 const originalCode = ref('');
 const loading = ref(true);
@@ -18,6 +21,13 @@ const saving = ref(false);
 const savedSuccess = ref(false);
 const error = ref('');
 const viewMode = ref('preview'); // 'preview' or 'source'
+const viewModeOptions = computed(() => {
+  const _lang = i18next.language;
+  return [
+    { name: t('preview'), value: 'preview' },
+    { name: t('source'), value: 'source' }
+  ];
+});
 
 const md = new MarkdownIt({
   html: true,
@@ -104,22 +114,13 @@ const handleKeyDown = (e) => {
     <!-- Toolbar -->
     <div class="flex items-center justify-between px-4 py-2 bg-gray-800 border-b border-gray-700 shrink-0">
       <div class="flex items-center space-x-1">
-        <button 
-          @click="viewMode = 'preview'" 
-          class="flex items-center px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
-          :class="viewMode === 'preview' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-700 hover:text-white'"
-        >
-          <Eye class="w-4 h-4 mr-1.5" />
-          Preview
-        </button>
-        <button 
-          @click="viewMode = 'source'" 
-          class="flex items-center px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
-          :class="viewMode === 'source' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-700 hover:text-white'"
-        >
-          <CodeIcon class="w-4 h-4 mr-1.5" />
-          Source
-        </button>
+        <SelectButton
+          v-model="viewMode"
+          :options="viewModeOptions"
+          optionLabel="name"
+          optionValue="value"
+          :allowEmpty="false"
+        />
       </div>
 
       <div class="flex items-center space-x-2">
