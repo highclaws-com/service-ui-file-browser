@@ -72,6 +72,14 @@
                 </Panel>
               </Panel>
             </template>
+
+            <div
+              v-if="isBusy && !messageHasVisibleText(message)"
+              class="message-bubble streaming-placeholder"
+              aria-live="polite"
+            >
+              <span class="dotdotdot" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
           </div>
           <Avatar
             v-if="message.role === 'user'"
@@ -241,6 +249,10 @@ const cleanText = (text) => {
 
 const hasVisibleText = (text) => {
   return cleanText(text).trim().length > 0
+}
+
+const messageHasVisibleText = (message) => {
+  return message.parts.some((part) => part.type === 'text' && hasVisibleText(part.text))
 }
 
 const toolState = (status) => {
@@ -704,6 +716,40 @@ onMounted(() => {
 
 .message-text {
   margin: 0;
+}
+
+.streaming-placeholder {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.streaming-placeholder .dotdotdot {
+  display: inline-flex;
+  gap: 0.25rem;
+  line-height: 1;
+}
+
+.streaming-placeholder .dotdotdot i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.3;
+  animation: streaming-dot-pulse 1.2s infinite ease-in-out;
+}
+
+.streaming-placeholder .dotdotdot i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.streaming-placeholder .dotdotdot i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes streaming-dot-pulse {
+  0%, 60%, 100% { opacity: 0.3; transform: scale(0.85); }
+  30% { opacity: 1; transform: scale(1); }
 }
 
 .tool-bubble {
