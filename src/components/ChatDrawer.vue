@@ -40,7 +40,13 @@
     </template>
 
     <section class="ai-session-panel" :aria-label="t('sessions_title')">
-      <div ref="scrollArea" class="message-list">
+      <div ref="scrollArea" class="message-list" :class="{ 'message-list-empty': messages.length === 0 }">
+        <img
+          v-if="messages.length === 0"
+          :src="sessionPlaceholder"
+          :alt="t('sessions_title')"
+          class="chat-placeholder-image"
+        />
         <article v-for="message in messages" :key="message.id" class="message" :class="`message-${message.role}`">
           <Avatar
             v-if="message.role !== 'user'"
@@ -136,6 +142,7 @@ import Panel from 'primevue/panel'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import ChatMsgJsonRenderer from './ChatMsgJsonRenderer.vue'
+import sessionPlaceholder from '../assets/session-placeholder.png'
 
 dayjs.extend(relativeTime)
 
@@ -639,6 +646,21 @@ onMounted(() => {
   min-height: 0;
   overflow-y: auto;
   padding: 1rem;
+}
+
+.message-list.message-list-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-placeholder-image {
+  display: block;
+  max-width: 350px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.3;
 }
 
 .message {
