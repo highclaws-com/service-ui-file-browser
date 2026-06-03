@@ -329,8 +329,7 @@ const appendTextDelta = (message, data) => {
 
 const upsertStreamOutputPart = (message, data, patch) => {
   const shouldSnap = isNearBottom()
-  const outputIndex = data.output_index ?? data.item?.id ?? uid('stream_item')
-  const part = message.parts.find((entry) => entry.streamOutputIndex === outputIndex)
+  const part = message.parts.find((entry) => entry.type === 'tool' && entry.callId === patch.callId)
   if (part) {
     Object.assign(part, patch)
     if (shouldSnap) snapToBottom()
@@ -340,8 +339,7 @@ const upsertStreamOutputPart = (message, data, patch) => {
   message.parts.push({
     id: uid('tool'),
     type: 'tool',
-    ...patch,
-    streamOutputIndex: outputIndex
+    ...patch
   })
   if (shouldSnap) snapToBottom()
 }
