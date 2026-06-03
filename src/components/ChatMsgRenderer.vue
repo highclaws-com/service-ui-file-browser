@@ -27,6 +27,10 @@ watch(() => props.source, renderSource, { immediate: true });
 </template>
 
 <style scoped>
+.chat-msg-renderer {
+  overflow-wrap: anywhere;
+}
+
 .chat-msg-renderer :deep(p) {
   margin: 0 0 0.5rem;
 }
@@ -49,6 +53,9 @@ watch(() => props.source, renderSource, { immediate: true });
 }
 
 .chat-msg-renderer :deep(table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
 }
 
@@ -108,6 +115,17 @@ watch(() => props.source, renderSource, { immediate: true });
 .chat-msg-renderer :deep(pre code) {
   padding: 0;
   background: transparent;
+}
+
+.chat-msg-renderer :deep(img) {
+  max-width: 100%;
+  height: auto;
+}
+
+.chat-msg-renderer :deep(mjx-container[display]) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .chat-msg-renderer :deep(mjx-container:not([display]) > svg) {
