@@ -54,6 +54,7 @@ watch(() => props.source, renderSource, { immediate: true });
 
 .chat-msg-renderer :deep(table) {
   display: block;
+  width: max-content;
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
@@ -63,6 +64,7 @@ watch(() => props.source, renderSource, { immediate: true });
 .chat-msg-renderer :deep(td) {
   border: 1px solid currentColor;
   padding: 0.25rem 0.5rem;
+  white-space: nowrap;
 }
 
 .chat-msg-renderer :deep(a) {
