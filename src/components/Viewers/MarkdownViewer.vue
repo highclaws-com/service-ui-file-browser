@@ -1,8 +1,7 @@
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue';
 import axios from 'axios';
-import MarkdownIt from 'markdown-it';
-import { createMathjaxInstance, mathjax } from '@mdit/plugin-mathjax';
+import { createMarkdownRenderer as createMarkdownMathRenderer } from '../../utils/markdownRenderer';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
 import { FileCode2 } from 'lucide-vue-next';
 import { useTranslation } from 'i18next-vue';
@@ -34,75 +33,24 @@ const viewModeOptions = computed(() => {
   ];
 });
 
-const mathjaxSvgDynamicFiles = import.meta.glob('/node_modules/@mathjax/mathjax-newcm-font/mjs/svg/dynamic/*.js');
+let markdownRenderer;
 
-// MathJax's default SVG font loader uses package specifiers that browsers cannot
-// resolve after Vite builds, so route those requests to Vite-bundled local chunks.
-const configureMathjaxFontLoader = (font) => {
-  const loadDynamicFile = font.loadDynamicFile.bind(font);
+const initMarkdownRenderer = async () => {
+  markdownRenderer = await createMarkdownMathRenderer({
+    markdownItOptions: { html: true },
+    imageSrcResolver: (src) => {
+      if (src.match(/^(https?:\/\/|\/)/)) return src;
 
-  font.loadDynamicFile = (dynamic) => {
-    const fileName = `${dynamic.file.replace(/\.js$/, '')}.js`;
-    const loader = mathjaxSvgDynamicFiles[`/node_modules/@mathjax/mathjax-newcm-font/mjs/svg/dynamic/${fileName}`];
-    if (!loader) return loadDynamicFile(dynamic);
-
-    dynamic.failed = false;
-    if (!dynamic.promise) {
-      dynamic.promise = loader().catch((err) => {
-        dynamic.failed = true;
-        console.warn(err);
-      });
+      const basePath = props.currentDir.endsWith('/') ? props.currentDir : props.currentDir + '/';
+      const fullPath = (basePath + src).replace(/\/\/+/g, '/');
+      return `${props.apiBase}/file/content?path=${encodeURIComponent(fullPath)}`;
     }
-
-    return dynamic.promise.then(() => dynamic.setup(font));
-  };
-};
-
-let md;
-let mathjaxInstance;
-
-const createMarkdownRenderer = async () => {
-  mathjaxInstance = await createMathjaxInstance({
-    output: 'svg',
-    delimiters: 'all'
   });
-  configureMathjaxFontLoader(mathjaxInstance.documentOptions.OutputJax.font);
-
-  md = new MarkdownIt({
-    html: true,
-    linkify: true,
-    typographer: true
-  }).use(mathjax, mathjaxInstance);
-
-  // Custom renderer rule for images to handle relative paths
-  const defaultImageRender = md.renderer.rules.image || function (tokens, idx, options, env, self) {
-    return self.renderToken(tokens, idx, options);
-  };
-
-  md.renderer.rules.image = (tokens, idx, options, env, self) => {
-    const token = tokens[idx];
-    const srcIndex = token.attrIndex('src');
-    if (srcIndex !== -1) {
-      let src = token.attrs[srcIndex][1];
-      // Check if it's a relative path (doesn't start with http, https, or /)
-      if (!src.match(/^(https?:\/\/|\/)/)) {
-        // Clean currentDir and join with relative src
-        const basePath = props.currentDir.endsWith('/') ? props.currentDir : props.currentDir + '/';
-        const fullPath = (basePath + src).replace(/\/\/+/g, '/');
-        token.attrs[srcIndex][1] = `${props.apiBase}/file/content?path=${encodeURIComponent(fullPath)}`;
-      }
-    }
-    return defaultImageRender(tokens, idx, options, env, self);
-  };
 };
 
 const renderMarkdown = async () => {
-  if (viewMode.value !== 'preview' || !md || !mathjaxInstance) return;
-
-  mathjaxInstance.reset();
-  const html = md.render(code.value);
-  const style = await mathjaxInstance.outputStyle();
-  renderedHtml.value = style ? `<style>${style}</style>${html}` : html;
+  if (viewMode.value !== 'preview' || !markdownRenderer) return;
+  renderedHtml.value = await markdownRenderer.render(code.value);
 };
 
 const hasChanges = computed(() => {
@@ -137,7 +85,7 @@ const saveChanges = async () => {
 
 onMounted(async () => {
   try {
-    await createMarkdownRenderer();
+    await initMarkdownRenderer();
     const res = await axios.get(props.fileUrl, { responseType: 'text' });
     const textData = typeof res.data === 'string' ? res.data : JSON.stringify(res.data, null, 2);
     code.value = textData;

@@ -58,7 +58,7 @@
           <div class="message-stack">
             <template v-for="part in message.parts" :key="part.id">
               <div v-if="part.type === 'text' && hasVisibleText(part.text)" class="message-bubble">
-                <p class="message-text">{{ cleanText(part.text) }}</p>
+                <ChatMsgRenderer class="message-text" :source="cleanText(part.text)" />
               </div>
 
               <Panel v-else-if="part.type === 'tool'" class="tool-bubble" toggleable collapsed>
@@ -126,7 +126,7 @@
 
 <script setup>
 import { createParser } from 'eventsource-parser'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -143,6 +143,8 @@ import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import ChatMsgJsonRenderer from './ChatMsgJsonRenderer.vue'
 import sessionPlaceholder from '../assets/session-placeholder.png'
+
+const ChatMsgRenderer = defineAsyncComponent(() => import('./ChatMsgRenderer.vue'))
 
 dayjs.extend(relativeTime)
 
@@ -765,6 +767,7 @@ onUnmounted(() => {
 
 .message-text {
   margin: 0;
+  white-space: normal;
 }
 
 .streaming-placeholder {
