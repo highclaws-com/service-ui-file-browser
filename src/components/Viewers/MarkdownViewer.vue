@@ -1,7 +1,8 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import axios from 'axios';
 import MarkdownIt from 'markdown-it';
+import { createMathjaxInstance, mathjax } from '@mdit/plugin-mathjax';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
 import { FileCode2 } from 'lucide-vue-next';
 import { useTranslation } from 'i18next-vue';
@@ -20,6 +21,7 @@ const { t, i18next } = useTranslation();
 const toast = useToast();
 const code = ref('');
 const originalCode = ref('');
+const renderedHtml = ref('');
 const loading = ref(true);
 const saving = ref(false);
 const error = ref('');
@@ -32,36 +34,52 @@ const viewModeOptions = computed(() => {
   ];
 });
 
-const md = new MarkdownIt({
-  html: true,
-  linkify: true,
-  typographer: true
-});
+let md;
+let mathjaxInstance;
 
-// Custom renderer rule for images to handle relative paths
-const defaultImageRender = md.renderer.rules.image || function (tokens, idx, options, env, self) {
-  return self.renderToken(tokens, idx, options);
-};
+const createMarkdownRenderer = async () => {
+  mathjaxInstance = await createMathjaxInstance({
+    output: 'svg',
+    delimiters: 'all'
+  });
 
-md.renderer.rules.image = (tokens, idx, options, env, self) => {
-  const token = tokens[idx];
-  const srcIndex = token.attrIndex('src');
-  if (srcIndex !== -1) {
-    let src = token.attrs[srcIndex][1];
-    // Check if it's a relative path (doesn't start with http, https, or /)
-    if (!src.match(/^(https?:\/\/|\/)/)) {
-      // Clean currentDir and join with relative src
-      const basePath = props.currentDir.endsWith('/') ? props.currentDir : props.currentDir + '/';
-      const fullPath = (basePath + src).replace(/\/\/+/g, '/');
-      token.attrs[srcIndex][1] = `${props.apiBase}/file/content?path=${encodeURIComponent(fullPath)}`;
+  md = new MarkdownIt({
+    html: true,
+    linkify: true,
+    typographer: true
+  }).use(mathjax, mathjaxInstance);
+
+  // Custom renderer rule for images to handle relative paths
+  const defaultImageRender = md.renderer.rules.image || function (tokens, idx, options, env, self) {
+    return self.renderToken(tokens, idx, options);
+  };
+
+  md.renderer.rules.image = (tokens, idx, options, env, self) => {
+    const token = tokens[idx];
+    const srcIndex = token.attrIndex('src');
+    if (srcIndex !== -1) {
+      let src = token.attrs[srcIndex][1];
+      // Check if it's a relative path (doesn't start with http, https, or /)
+      if (!src.match(/^(https?:\/\/|\/)/)) {
+        // Clean currentDir and join with relative src
+        const basePath = props.currentDir.endsWith('/') ? props.currentDir : props.currentDir + '/';
+        const fullPath = (basePath + src).replace(/\/\/+/g, '/');
+        token.attrs[srcIndex][1] = `${props.apiBase}/file/content?path=${encodeURIComponent(fullPath)}`;
+      }
     }
-  }
-  return defaultImageRender(tokens, idx, options, env, self);
+    return defaultImageRender(tokens, idx, options, env, self);
+  };
 };
 
-const renderedHtml = computed(() => {
-  return md.render(code.value);
-});
+const renderMarkdown = async () => {
+  if (viewMode.value !== 'preview' || !md || !mathjaxInstance) return;
+
+  mathjaxInstance.reset();
+  const html = md.render(code.value);
+  const style = await mathjaxInstance.outputStyle();
+
+  renderedHtml.value = style ? `<style>${style}</style>${html}` : html;
+};
 
 const hasChanges = computed(() => {
   return code.value !== originalCode.value;
@@ -95,10 +113,12 @@ const saveChanges = async () => {
 
 onMounted(async () => {
   try {
+    await createMarkdownRenderer();
     const res = await axios.get(props.fileUrl, { responseType: 'text' });
     const textData = typeof res.data === 'string' ? res.data : JSON.stringify(res.data, null, 2);
     code.value = textData;
     originalCode.value = textData;
+    await renderMarkdown();
   } catch (err) {
     console.error(err);
     error.value = 'Failed to load markdown content.';
@@ -106,6 +126,8 @@ onMounted(async () => {
     loading.value = false;
   }
 });
+
+watch([code, viewMode], renderMarkdown);
 
 const handleKeyDown = (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') {
