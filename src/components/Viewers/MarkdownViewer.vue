@@ -270,6 +270,10 @@ const handleKeyDown = (e) => {
   max-width: 100%;
 }
 
+.markdown-body :deep(mjx-container:not([display]) > svg) {
+  display: inline;
+}
+
 .markdown-body :deep(a) {
   color: #0366d6;
   text-decoration: none;
