@@ -144,7 +144,12 @@ import Textarea from 'primevue/textarea'
 import ChatMsgJsonRenderer from './ChatMsgJsonRenderer.vue'
 import sessionPlaceholder from '../assets/session-placeholder.png'
 
-const ChatMsgRenderer = defineAsyncComponent(() => import('./ChatMsgRenderer.vue'))
+let chatMsgRendererPromise
+const loadChatMsgRendererOnce = () => {
+  chatMsgRendererPromise ||= import('./ChatMsgRenderer.vue')
+  return chatMsgRendererPromise
+}
+const ChatMsgRenderer = defineAsyncComponent(loadChatMsgRendererOnce)
 
 dayjs.extend(relativeTime)
 
@@ -184,6 +189,10 @@ const sessionMenu = ref(null)
 let currentConversationId = null
 let abortController = null
 let nextId = 0
+
+watch(visible, (isVisible) => {
+  if (isVisible) loadChatMsgRendererOnce().catch(console.error)
+})
 
 const canSend = computed(() => input.value.trim().length > 0 && !isBusy.value)
 
