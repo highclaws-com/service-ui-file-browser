@@ -84,7 +84,6 @@ export const createMarkdownRenderer = async ({ markdownItOptions, imageSrcResolv
 };
 
 let chatMarkdownRendererPromise;
-
 export const getChatMarkdownRenderer = () => {
   chatMarkdownRendererPromise ||= createMarkdownRenderer({
     markdownItOptions: { breaks: true }

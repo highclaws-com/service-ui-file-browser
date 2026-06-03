@@ -145,9 +145,21 @@ import ChatMsgJsonRenderer from './ChatMsgJsonRenderer.vue'
 import sessionPlaceholder from '../assets/session-placeholder.png'
 
 let chatMsgRendererPromise
+let chatMsgRendererWarmupPromise
 const loadChatMsgRendererOnce = () => {
   chatMsgRendererPromise ||= import('./ChatMsgRenderer.vue')
   return chatMsgRendererPromise
+}
+const warmupChatMsgRendererOnce = () => {
+  chatMsgRendererWarmupPromise ||= Promise.all([
+    loadChatMsgRendererOnce(),
+    import('../utils/markdownRenderer').then(({ getChatMarkdownRenderer }) => {
+      return getChatMarkdownRenderer().then((renderer) => {
+        return renderer.render('Markdown warmup: **bold**, [link](https://example.com), and $\\mathbf{E}=mc^2 + \\alpha + \\mathbb{R}$.')
+      })
+    })
+  ])
+  return chatMsgRendererWarmupPromise
 }
 const ChatMsgRenderer = defineAsyncComponent(loadChatMsgRendererOnce)
 
@@ -191,7 +203,7 @@ let abortController = null
 let nextId = 0
 
 watch(visible, (isVisible) => {
-  if (isVisible) loadChatMsgRendererOnce().catch(console.error)
+  if (isVisible) warmupChatMsgRendererOnce().catch(console.error)
 })
 
 const canSend = computed(() => input.value.trim().length > 0 && !isBusy.value)
