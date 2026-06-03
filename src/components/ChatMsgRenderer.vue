@@ -103,7 +103,7 @@ watch(() => props.source, renderSource, { immediate: true });
 .chat-msg-renderer :deep(:not(pre) > code) {
   padding: 0.125rem 0.25rem;
   border-radius: 0.25rem;
-  background: var(--p-surface-100);
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
 .chat-msg-renderer :deep(pre) {
@@ -111,7 +111,7 @@ watch(() => props.source, renderSource, { immediate: true });
   margin: 0.5rem 0;
   padding: 0.625rem;
   border-radius: 0.5rem;
-  background: var(--p-surface-100);
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 .chat-msg-renderer :deep(pre code) {
