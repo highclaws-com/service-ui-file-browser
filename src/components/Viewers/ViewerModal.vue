@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
+import { ref, onMounted, onUnmounted, computed, watch, defineAsyncComponent } from 'vue';
 import { useTranslation } from 'i18next-vue';
 import Button from 'primevue/button';
 import Tooltip from 'primevue/tooltip';
@@ -11,7 +11,8 @@ import PhotopeaViewer from './PhotopeaViewer.vue';
 import WopiViewer from './WopiViewer.vue';
 import AudioViewer from './AudioViewer.vue';
 import FallbackViewer from './FallbackViewer.vue';
-import MarkdownViewer from './MarkdownViewer.vue';
+
+const MarkdownViewer = defineAsyncComponent(() => import('./MarkdownViewer.vue'));
 
 const props = defineProps({
   file: Object,

@@ -34,6 +34,30 @@ const viewModeOptions = computed(() => {
   ];
 });
 
+const mathjaxSvgDynamicFiles = import.meta.glob('/node_modules/@mathjax/mathjax-newcm-font/mjs/svg/dynamic/*.js');
+
+// MathJax's default SVG font loader uses package specifiers that browsers cannot
+// resolve after Vite builds, so route those requests to Vite-bundled local chunks.
+const configureMathjaxFontLoader = (font) => {
+  const loadDynamicFile = font.loadDynamicFile.bind(font);
+
+  font.loadDynamicFile = (dynamic) => {
+    const fileName = `${dynamic.file.replace(/\.js$/, '')}.js`;
+    const loader = mathjaxSvgDynamicFiles[`/node_modules/@mathjax/mathjax-newcm-font/mjs/svg/dynamic/${fileName}`];
+    if (!loader) return loadDynamicFile(dynamic);
+
+    dynamic.failed = false;
+    if (!dynamic.promise) {
+      dynamic.promise = loader().catch((err) => {
+        dynamic.failed = true;
+        console.warn(err);
+      });
+    }
+
+    return dynamic.promise.then(() => dynamic.setup(font));
+  };
+};
+
 let md;
 let mathjaxInstance;
 
@@ -42,6 +66,7 @@ const createMarkdownRenderer = async () => {
     output: 'svg',
     delimiters: 'all'
   });
+  configureMathjaxFontLoader(mathjaxInstance.documentOptions.OutputJax.font);
 
   md = new MarkdownIt({
     html: true,
@@ -77,7 +102,6 @@ const renderMarkdown = async () => {
   mathjaxInstance.reset();
   const html = md.render(code.value);
   const style = await mathjaxInstance.outputStyle();
-
   renderedHtml.value = style ? `<style>${style}</style>${html}` : html;
 };
 
