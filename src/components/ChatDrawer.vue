@@ -396,12 +396,19 @@ const readResponsesStream = async (body, assistantMessage) => {
   const parser = createParser({
     onEvent: (event) => handleResponsesEvent(event.event, event.data, assistantMessage)
   })
+  const reader = body.getReader()
 
-  for await (const chunk of body) {
-    parser.feed(decoder.decode(chunk, { stream: true }))
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      parser.feed(decoder.decode(value, { stream: true }))
+    }
+
+    parser.feed(decoder.decode())
+  } finally {
+    reader.releaseLock()
   }
-
-  parser.feed(decoder.decode())
 }
 
 const fetchSessions = async () => {
