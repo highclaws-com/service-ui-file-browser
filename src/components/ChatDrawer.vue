@@ -48,7 +48,7 @@
           :alt="t('sessions_title')"
           class="chat-placeholder-image"
         />
-        <article v-for="message in messages" :key="message.id" class="message" :class="`message-${message.role}`">
+        <article v-for="(message, messageIndex) in messages" :key="message.id" class="message" :class="`message-${message.role}`">
           <Avatar
             v-if="message.role !== 'user'"
             icon="pi pi-microchip-ai"
@@ -66,7 +66,7 @@
                   <div class="tool-heading">
                     <i class="pi pi-wrench" aria-hidden="true" />
                     <span>{{ part.name || t('chat_tool_fallback') }}</span>
-                    <Tag :value="toolState(part.status)" :severity="toolSeverity(part.status)" rounded />
+                    <Tag v-if="part.status !== 'completed'" :value="toolState(part.status)" :severity="toolSeverity(part.status)" rounded />
                   </div>
                 </template>
 
@@ -81,7 +81,7 @@
             </template>
 
             <div
-              v-if="isBusy && !messageHasVisibleText(message)"
+              v-if="isBusy && messageIndex === messages.length - 1 && !messageHasVisibleText(message)"
               class="message-bubble streaming-placeholder"
               aria-live="polite"
             >
@@ -251,7 +251,7 @@ const parseToolOutput = (output) => {
 }
 
 const cleanText = (text) => {
-  return String(text ?? '').replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '')
+  return String(text ?? '').replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '').trim()
 }
 
 const hasVisibleText = (text) => {
@@ -803,14 +803,15 @@ onUnmounted(() => {
 
 .tool-bubble {
   overflow: hidden;
+  font-size: 0.875rem;
 }
 
 .tool-bubble :deep(.p-panel-header) {
-  padding: 0.625rem 0.75rem;
+  padding: 0.375rem 0.5rem;
 }
 
 .tool-bubble :deep(.p-panel-content) {
-  padding: 0.625rem 0.75rem;
+  padding: 0.375rem 0.5rem;
 }
 
 .tool-heading {
@@ -823,16 +824,16 @@ onUnmounted(() => {
 }
 
 .tool-section {
-  margin-top: 0.5rem;
+  margin-top: 0.375rem;
   overflow: hidden;
 }
 
 .tool-section :deep(.p-panel-header) {
-  padding: 0.5rem 0.625rem;
+  padding: 0.25rem 0.5rem;
 }
 
 .tool-section :deep(.p-panel-content) {
-  padding: 0.625rem;
+  padding: 0.375rem 0.5rem;
 }
 
 .json-block,
