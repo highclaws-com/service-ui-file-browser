@@ -39,6 +39,17 @@ export const createMarkdownRenderer = async ({ markdownItOptions, imageSrcResolv
     ...markdownItOptions
   }).use(mathjax, mathjaxInstance);
 
+  const defaultLinkOpenRender = md.renderer.rules.link_open || function (tokens, idx, options, env, self) {
+    return self.renderToken(tokens, idx, options);
+  };
+
+  md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+    const token = tokens[idx];
+    token.attrSet('target', '_blank');
+    token.attrSet('rel', 'noopener noreferrer');
+    return defaultLinkOpenRender(tokens, idx, options, env, self);
+  };
+
   if (imageSrcResolver) {
     const defaultImageRender = md.renderer.rules.image || function (tokens, idx, options, env, self) {
       return self.renderToken(tokens, idx, options);

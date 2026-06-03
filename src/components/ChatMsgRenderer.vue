@@ -27,6 +27,14 @@ watch(() => props.source, renderSource, { immediate: true });
 </template>
 
 <style scoped>
+.chat-msg-renderer :deep(p) {
+  margin: 0 0 0.5rem;
+}
+
+.chat-msg-renderer :deep(p:last-child) {
+  margin-bottom: 0;
+}
+
 .chat-msg-renderer :deep(ul),
 .chat-msg-renderer :deep(ol) {
   padding-left: 1.25rem;
