@@ -123,7 +123,7 @@
           </div>
         </template>
         <template #body="{ data }">
-          <button class="name-cell" :class="{ highlight: data.path === highlightedPath }" @click.stop="queueSelectItem(data, $event)" @dblclick.stop="openItemFromDoubleClick(data, $event)">
+          <button class="name-cell" @click.stop="queueSelectItem(data, $event)" @dblclick.stop="openItemFromDoubleClick(data, $event)">
             <component :is="fileIcon(data)" class="file-icon" :class="fileIconColor(data)" />
             <span>{{ data.name }}</span>
             <div v-if="tagsData[data.path]?.tags?.length" class="file-tags flex gap-1.5 ml-3 shrink-0 items-center">
@@ -393,7 +393,6 @@ const uploadWindowVisible = ref(isLayoutDebug)
 const isUploading = ref(false)
 const isDragOver = ref(false)
 let browserDragDepth = 0
-const highlightedPath = ref('')
 const pagination = ref(isLayoutDebug ? { page: 1, limit: 5, totalItems: mockFiles.length, totalPages: Math.ceil(mockFiles.length / 5) } : { page: 1, limit: 10, totalItems: 0, totalPages: 1 })
 const sortBy = ref('name')
 const sortOrder = ref('asc')
@@ -897,7 +896,7 @@ const locateFile = async (path, mode = 'highlight', sortParams = {}) => {
 
     const found = mockFiles.find(f => f.path === path)
     if (found) {
-      highlightedPath.value = found.path
+      selectedItem.value = found
       if (mode === 'preview' && !found.isDir) selectedFile.value = found
     }
     fetchTags(files.value)
@@ -915,7 +914,7 @@ const locateFile = async (path, mode = 'highlight', sortParams = {}) => {
   files.value = data.items || []
   pagination.value = data.pagination || pagination.value
   fetchTags(files.value)
-  highlightedPath.value = data.file?.path || ''
+  selectedItem.value = data.file || null
   if (mode === 'preview' && data.file) selectedFile.value = data.file
   else if (mode === 'download' && data.file) {
     downloadFile(data.file)
@@ -1042,10 +1041,11 @@ watch(() => ({ path: route.path, query: { ...route.query } }), () => {
 }, { immediate: true })
 
 const closeViewer = () => {
+  const previewPath = selectedFile.value?.path || route.path
   selectedFile.value = null
   if (isLayoutDebug) return
 
-  router.push({ path: encodePathParts(currentDir.value), query: { ...route.query, mode: undefined } })
+  router.push({ path: encodePathParts(previewPath), query: { ...route.query, mode: undefined } })
 }
 
 onMounted(() => {
@@ -1215,11 +1215,6 @@ onUnmounted(() => {
 
 .indexed-icon-body {
   opacity: 0.35;
-}
-
-.name-cell.highlight {
-  color: var(--p-primary-color);
-  font-weight: 700;
 }
 
 :deep(.selected-row) {
