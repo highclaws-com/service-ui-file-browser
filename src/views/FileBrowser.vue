@@ -105,7 +105,6 @@
     <div v-else class="table-container">
       <DataTable
       :value="tableFiles"
-      :loading="loading"
       dataKey="path"
       responsiveLayout="scroll"
       class="file-table"
@@ -384,7 +383,6 @@ const currentDir = ref(isLayoutDebug ? mockDir : '/')
 //const files = ref([]) /* DEBUG placeholder container */
 const files = ref(isLayoutDebug ? mockFiles.slice(0, 5) : [])
 const tagsData = ref(isLayoutDebug ? mockTagsData : {})
-const loading = ref(false)
 const selectedFile = ref(null)
 const selectedItem = ref(null)
 const clipboardItem = ref(null)
@@ -461,7 +459,7 @@ const selectedIndex = computed(() => selectableFiles.value.findIndex((file) => f
 const hasNext = computed(() => selectedIndex.value >= 0 && (selectedIndex.value < selectableFiles.value.length - 1 || pagination.value.page < pagination.value.totalPages))
 const hasPrev = computed(() => selectedIndex.value > 0 || pagination.value.page > 1)
 const recentUploads = computed(() => uploadQueue.value.slice(-10))
-const isEmptyFolder = computed(() => !loading.value && files.value.length === 0)
+const isEmptyFolder = computed(() => files.value.length === 0)
 
 const navigateTo = (dir) => {
   clearSelection()
@@ -562,7 +560,6 @@ const loadFiles = async (page = pagination.value.page || 1) => {
     fetchTags(files.value)
     return
   }
-  loading.value = true
   try {
     const { data } = await axios.get(`${API_BASE}/files`, { params: { dir: currentDir.value, page, sortBy: sortBy.value, sortOrder: sortOrder.value } })
     files.value = data.items || []
@@ -570,8 +567,6 @@ const loadFiles = async (page = pagination.value.page || 1) => {
     fetchTags(files.value)
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: err.response?.data?.error || err.message, life: 3500 })
-  } finally {
-    loading.value = false
   }
 }
 
