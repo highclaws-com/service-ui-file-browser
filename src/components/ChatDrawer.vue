@@ -81,7 +81,7 @@
             </template>
 
             <div
-              v-if="isBusy && messageIndex === messages.length - 1 && !messageHasVisibleText(message)"
+              v-if="isStreaming && messageIndex === messages.length - 1 && !messageHasVisibleText(message)"
               class="message-bubble streaming-placeholder"
               aria-live="polite"
             >
@@ -107,17 +107,18 @@
           fluid
           autoResize
           rows="1"
-          :disabled="isBusy"
+          :disabled="!isIdle"
           :placeholder="t('chat_placeholder')"
           @keydown.enter.exact.prevent="sendMessage"
         />
         <Button
-          :label="isBusy ? t('chat_stop') : t('chat_send')"
-          :icon="isBusy ? 'pi pi-stop-circle' : 'pi pi-send'"
-          :severity="isBusy ? 'danger' : 'primary'"
-          :type="isBusy ? 'button' : 'submit'"
-          :disabled="!isBusy && !canSend"
-          @click="isBusy && stopResponse()"
+          :label="isStreaming ? t('chat_stop') : t('chat_send')"
+          :icon="isStreaming ? 'pi pi-stop-circle' : 'pi pi-send'"
+          :severity="isStreaming ? 'danger' : 'primary'"
+          :type="isStreaming ? 'button' : 'submit'"
+          :disabled="!isWarm || (isIdle && !input.trim())"
+          :loading="!isWarm"
+          @click="isStreaming && stopResponse()"
         />
       </form>
     </section>
@@ -150,6 +151,10 @@ const loadChatMsgRendererOnce = () => {
   chatMsgRendererPromise ||= import('./ChatMsgRenderer.vue')
   return chatMsgRendererPromise
 }
+const isWarm = ref(false)
+const isStreaming = ref(false)
+const isIdle = computed(() => isWarm.value && !isStreaming.value)
+
 const warmupChatMsgRendererOnce = () => {
   chatMsgRendererWarmupPromise ||= Promise.all([
     loadChatMsgRendererOnce(),
@@ -158,7 +163,9 @@ const warmupChatMsgRendererOnce = () => {
         return renderer.render('Markdown warmup: **bold**, [link](https://example.com), and $\\mathbf{E}=mc^2 + \\alpha + \\mathbb{R}$.')
       })
     })
-  ])
+  ]).finally(() => {
+    isWarm.value = true
+  })
   return chatMsgRendererWarmupPromise
 }
 const ChatMsgRenderer = defineAsyncComponent(loadChatMsgRendererOnce)
@@ -192,7 +199,6 @@ watch(() => i18next?.language, (lang) => {
 const visible = ref(false)
 const input = ref('')
 const error = ref('')
-const isBusy = ref(false)
 const messages = ref([])
 const scrollArea = ref(null)
 const sessions = ref([])
@@ -206,7 +212,6 @@ watch(visible, (isVisible) => {
   if (isVisible) warmupChatMsgRendererOnce().catch(console.error)
 })
 
-const canSend = computed(() => input.value.trim().length > 0 && !isBusy.value)
 
 const recentSessions = computed(() => sessions.value.slice(0, 5))
 
@@ -516,6 +521,8 @@ const handleExternalSendMessage = async (event) => {
     return
   }
 
+  await warmupChatMsgRendererOnce()
+
   newChat()
   input.value = message
   await sendMessage()
@@ -523,14 +530,14 @@ const handleExternalSendMessage = async (event) => {
 
 const sendMessage = async () => {
   const text = input.value.trim()
-  if (!text || isBusy.value) return
+  if (!text || !isIdle.value) return
 
   addMessage('user', [{ type: 'text', text }])
   const assistantMessage = addMessage('assistant', [])
 
   input.value = ''
   error.value = ''
-  isBusy.value = true
+  isStreaming.value = true
   abortController = new AbortController()
 
   try {
@@ -577,7 +584,7 @@ const sendMessage = async () => {
     if (assistantMessage.parts.length === 0) {
       messages.value = messages.value.filter((message) => message.id !== assistantMessage.id)
     }
-    isBusy.value = false
+    isStreaming.value = false
     abortController = null
   }
 }

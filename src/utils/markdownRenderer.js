@@ -72,10 +72,23 @@ export const createMarkdownRenderer = async ({ markdownItOptions, imageSrcResolv
       const input = String(source ?? '');
 
       renderChain = renderChain.catch(() => {}).then(async () => {
-        mathjaxInstance.reset();
-        const html = md.render(input);
-        const style = await mathjaxInstance.outputStyle();
-        return style ? `<style>${style}</style>${html}` : html;
+        const doRenderWithRetry = async (attempts = 0) => {
+          if (attempts > 5) throw new Error('MathJax render failed: retry limit exceeded');
+          mathjaxInstance.reset();
+          try {
+            const html = md.render(input);
+            const style = await mathjaxInstance.outputStyle();
+            return style ? `<style>${style}</style>${html}` : html;
+          } catch (err) {
+            if (err && err.retry instanceof Promise) {
+              await err.retry;
+              return doRenderWithRetry(attempts + 1);
+            }
+            throw err;
+          }
+        };
+
+        return doRenderWithRetry();
       });
 
       return renderChain;
