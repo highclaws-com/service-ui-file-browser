@@ -24,7 +24,7 @@
           />
           <Button icon="pi pi-language" text rounded :aria-label="t('language')" @click="onLangClick" />
           <Menu ref="langMenu" :model="langItems" :popup="true" />
-          <ChatDrawer />
+          <ChatDrawer v-if="!isReadonlyContext" />
         </div>
       </template>
     </Toolbar>

@@ -126,7 +126,7 @@ const handleKeyDown = (e) => {
 
       <div class="flex items-center space-x-2">
         <Button
-          v-if="!hasChanges && !saving"
+          v-if="!props.readOnly && !hasChanges && !saving"
           :label="t('send_to_ai')"
           icon="pi pi-send"
           @click="sendPathToNewChat"
