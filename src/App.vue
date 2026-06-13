@@ -11,7 +11,7 @@
         </div>
       </template>
       <template #center>
-        <SearchBar v-if="!isReadonlyContext" />
+        <SearchBar v-if="!isReadOnlyContext" />
       </template>
       <template #end>
         <div class="actions-group">
@@ -24,7 +24,7 @@
           />
           <Button icon="pi pi-language" text rounded :aria-label="t('language')" @click="onLangClick" />
           <Menu ref="langMenu" :model="langItems" :popup="true" />
-          <ChatDrawer v-if="!isReadonlyContext" />
+          <ChatDrawer v-if="isTutorialContext" />
         </div>
       </template>
     </Toolbar>
@@ -53,7 +53,8 @@ const primevue = usePrimeVue()
 const route = useRoute()
 const isDark = ref(false)
 const langMenu = ref()
-const isReadonlyContext = computed(() => route.query.context === 'readonly' || route.query.location === 'bkup')
+const isReadOnlyContext = computed(() => route.query.context === 'readonly' || route.query.location === 'bkup')
+const isTutorialContext = computed(() => route.query.context === 'tutorial')
 
 const langItems = [
   { label: 'English', command: () => i18next.changeLanguage('en') },

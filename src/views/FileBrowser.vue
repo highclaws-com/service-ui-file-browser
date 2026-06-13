@@ -255,7 +255,8 @@
       :hasPrev="hasPrev"
       :currentDir="currentDir"
       :toAgentPath="toAgentPath"
-      :read-only="isReadonlyContext"
+      :is-read-only-context="isReadOnlyContext"
+      :is-tutorial-context="isTutorialContext"
       @close="closeViewer"
       @next="previewRelative(1)"
       @prev="previewRelative(-1)"
@@ -400,8 +401,8 @@ const BACKEND_BASE = computed(() => route.query.location === 'bkup' ? BACKEND_BK
 const API_BASE = computed(() => `${BACKEND_BASE.value}/api`)
 const context = computed(() => route.query.context || '')
 const isTutorialContext = computed(() => context.value === 'tutorial')
-const isReadonlyContext = computed(() => context.value === 'readonly' || route.query.location === 'bkup')
-const hasRestrictedActions = computed(() => isTutorialContext.value || isReadonlyContext.value)
+const isReadOnlyContext = computed(() => context.value === 'readonly' || route.query.location === 'bkup')
+const hasRestrictedActions = computed(() => isTutorialContext.value || isReadOnlyContext.value)
 const newFolderOpen = ref(false)
 const folderName = ref('')
 const newFileOpen = ref(false)

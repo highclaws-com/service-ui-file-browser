@@ -7,7 +7,7 @@ import { FileCode2, Save, Check } from 'lucide-vue-next';
 const props = defineProps({
   fileUrl: String,
   language: String,
-  readOnly: Boolean
+  isReadOnlyContext: Boolean
 });
 
 const code = ref('');
@@ -37,7 +37,7 @@ const hasChanges = computed(() => {
 });
 
 const saveChanges = async () => {
-  if (props.readOnly || !hasChanges.value || saving.value) return;
+  if (props.isReadOnlyContext || !hasChanges.value || saving.value) return;
   saving.value = true;
   savedSuccess.value = false;
   try {
@@ -79,7 +79,7 @@ onMounted(async () => {
 const handleKeyDown = (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') {
     e.preventDefault();
-    if (!props.readOnly) saveChanges();
+    if (!props.isReadOnlyContext) saveChanges();
   }
 };
 </script>
@@ -96,7 +96,7 @@ const handleKeyDown = (e) => {
     </div>
     
     <!-- Save Action Bar -->
-    <div v-if="!props.readOnly && !loading && !error && (hasChanges || savedSuccess)" class="absolute top-4 right-6 z-20">
+    <div v-if="!props.isReadOnlyContext && !loading && !error && (hasChanges || savedSuccess)" class="absolute top-4 right-6 z-20">
       <button 
         v-if="hasChanges || saving"
         @click="saveChanges" 
@@ -124,7 +124,7 @@ const handleKeyDown = (e) => {
       theme="vs-dark"
       :language="resolvedLang"
       :options="{
-        readOnly: props.readOnly,
+        readOnly: props.isReadOnlyContext,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         fontSize: 14,

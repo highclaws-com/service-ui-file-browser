@@ -14,7 +14,8 @@ const props = defineProps({
   filePath: String,
   currentDir: String,
   apiBase: String,
-  readOnly: Boolean
+  isReadOnlyContext: Boolean,
+  isTutorialContext: Boolean
 });
 
 const { t, i18next } = useTranslation();
@@ -66,7 +67,7 @@ const sendPathToNewChat = () => {
 };
 
 const saveChanges = async () => {
-  if (props.readOnly || !hasChanges.value || saving.value) return;
+  if (props.isReadOnlyContext || !hasChanges.value || saving.value) return;
   saving.value = true;
   try {
     await axios.put(props.fileUrl, code.value, {
@@ -105,7 +106,7 @@ watch([code, viewMode], renderMarkdown);
 const handleKeyDown = (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') {
     e.preventDefault();
-    if (!props.readOnly) saveChanges();
+    if (!props.isReadOnlyContext) saveChanges();
   }
 };
 </script>
@@ -126,13 +127,13 @@ const handleKeyDown = (e) => {
 
       <div class="flex items-center space-x-2">
         <Button
-          v-if="!props.readOnly && !hasChanges && !saving"
+          v-if="props.isTutorialContext && !hasChanges && !saving"
           :label="t('send_to_ai')"
           icon="pi pi-send"
           @click="sendPathToNewChat"
         />
         <Button
-          v-if="!props.readOnly && (hasChanges || saving)"
+          v-if="!props.isReadOnlyContext && (hasChanges || saving)"
           type="button"
           @click="saveChanges"
           :disabled="saving"
@@ -169,7 +170,7 @@ const handleKeyDown = (e) => {
         theme="vs-dark"
         language="markdown"
         :options="{
-          readOnly: props.readOnly,
+          readOnly: props.isReadOnlyContext,
           minimap: { enabled: false },
           scrollBeyondLastLine: false,
           fontSize: 14,

@@ -22,7 +22,8 @@ const props = defineProps({
   hasPrev: Boolean,
   currentDir: String,
   toAgentPath: Function,
-  readOnly: Boolean
+  isReadOnlyContext: Boolean,
+  isTutorialContext: Boolean
 });
 
 const emit = defineEmits(['close', 'next', 'prev']);
@@ -235,14 +236,15 @@ const handleBackdropClick = (event) => {
             :file-path="toAgentPath(file.path)"
             :current-dir="currentDir"
             :api-base="apiBase"
-            :read-only="readOnly"
+            :is-read-only-context="isReadOnlyContext"
+            :is-tutorial-context="isTutorialContext"
           />
           <CodeViewer
             v-else-if="isCode"
             :key="fileUrl"
             :file-url="fileUrl"
             :language="extension"
-            :read-only="readOnly"
+            :is-read-only-context="isReadOnlyContext"
           />
           <PdfViewer v-else-if="isPdf" :key="fileUrl" :file-url="fileUrl" />
           <template v-else-if="isVideo">
