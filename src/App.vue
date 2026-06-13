@@ -53,7 +53,7 @@ const primevue = usePrimeVue()
 const route = useRoute()
 const isDark = ref(false)
 const langMenu = ref()
-const isReadonlyContext = computed(() => route.query.context === 'readonly')
+const isReadonlyContext = computed(() => route.query.context === 'readonly' || route.query.location === 'bkup')
 
 const langItems = [
   { label: 'English', command: () => i18next.changeLanguage('en') },

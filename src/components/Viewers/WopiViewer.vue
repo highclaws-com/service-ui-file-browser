@@ -2,12 +2,13 @@
 import { onMounted, ref } from 'vue';
 
 const props = defineProps({
-  file: Object
+  file: Object,
+  backendBase: String
 });
 
 const formRef = ref(null);
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8971';
+const BACKEND_URL = props.backendBase || import.meta.env.VITE_BACKEND_URL || 'http://localhost:8971';
 const absoluteBackendUrl = BACKEND_URL.startsWith('http') ? BACKEND_URL : window.location.origin + BACKEND_URL;
 const encodeBase64UTF8 = (str) => {
   return btoa(String.fromCharCode.apply(null, new TextEncoder().encode(str)))

@@ -250,6 +250,7 @@
       v-if="selectedFile"
       :file="selectedFile"
       :apiBase="API_BASE"
+      :backend-base="BACKEND_BASE"
       :hasNext="hasNext"
       :hasPrev="hasPrev"
       :currentDir="currentDir"
@@ -333,7 +334,7 @@ const toast = useToast()
 const confirm = useConfirm()
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || '/file-api'
-const API_BASE = `${BACKEND_URL}/api`
+const BACKEND_BKUP_URL = import.meta.env.VITE_BACKEND_BKUP_URL || '/file-api-bkup'
 const SEARCH_API_BASE = import.meta.env.VITE_SEARCH_API_URL
 const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
 const MAX_UPLOAD_BYTES = Number(import.meta.env.VITE_MAX_UPLOAD_MB) * 1024 * 1024
@@ -395,9 +396,11 @@ let browserDragDepth = 0
 const pagination = ref(isLayoutDebug ? { page: 1, limit: 5, totalItems: mockFiles.length, totalPages: Math.ceil(mockFiles.length / 5) } : { page: 1, limit: 10, totalItems: 0, totalPages: 1 })
 const sortBy = ref('name')
 const sortOrder = ref('asc')
+const BACKEND_BASE = computed(() => route.query.location === 'bkup' ? BACKEND_BKUP_URL : BACKEND_URL)
+const API_BASE = computed(() => `${BACKEND_BASE.value}/api`)
 const context = computed(() => route.query.context || '')
 const isTutorialContext = computed(() => context.value === 'tutorial')
-const isReadonlyContext = computed(() => context.value === 'readonly')
+const isReadonlyContext = computed(() => context.value === 'readonly' || route.query.location === 'bkup')
 const hasRestrictedActions = computed(() => isTutorialContext.value || isReadonlyContext.value)
 const newFolderOpen = ref(false)
 const folderName = ref('')
@@ -565,7 +568,7 @@ const loadFiles = async (page = pagination.value.page || 1) => {
     return
   }
   try {
-    const { data } = await axios.get(`${API_BASE}/files`, { params: { dir: currentDir.value, page, sortBy: sortBy.value, sortOrder: sortOrder.value } })
+    const { data } = await axios.get(`${API_BASE.value}/files`, { params: { dir: currentDir.value, page, sortBy: sortBy.value, sortOrder: sortOrder.value } })
     files.value = data.items || []
     pagination.value = data.pagination || pagination.value
     fetchTags(files.value)
@@ -616,7 +619,7 @@ const processUploadQueue = async () => {
     form.append('file', item.file)
 
     try {
-      await axios.post(`${API_BASE}/upload`, form, {
+      await axios.post(`${API_BASE.value}/upload`, form, {
         params: { dir: item.dir },
         headers: { 'Content-Type': 'multipart/form-data' },
         signal: item.abortController.signal,
@@ -716,7 +719,7 @@ const clearFinishedUploads = () => {
 const createFolder = async () => {
   if (!folderName.value.trim()) return
   try {
-    await axios.post(`${API_BASE}/folders`, { dir: currentDir.value, name: folderName.value.trim() })
+    await axios.post(`${API_BASE.value}/folders`, { dir: currentDir.value, name: folderName.value.trim() })
     folderName.value = ''
     newFolderOpen.value = false
     toast.add({ severity: 'success', summary: t('success'), detail: t('created'), life: 2200 })
@@ -730,7 +733,7 @@ const createFile = async () => {
   if (!fileName.value.trim()) return
   try {
     const filePath = joinPath(currentDir.value, fileName.value.trim())
-    await axios.put(`${API_BASE}/file/content?path=${encodeURIComponent(filePath)}`, '', {
+    await axios.put(`${API_BASE.value}/file/content?path=${encodeURIComponent(filePath)}`, '', {
       headers: { 'Content-Type': 'text/plain' }
     })
     fileName.value = ''
@@ -752,7 +755,7 @@ const startRename = (item) => {
 const renameItem = async () => {
   if (!renameTarget.value || !renameName.value.trim()) return
   try {
-    await axios.post(`${API_BASE}/file/rename`, { path: renameTarget.value.path, name: renameName.value.trim() })
+    await axios.post(`${API_BASE.value}/file/rename`, { path: renameTarget.value.path, name: renameName.value.trim() })
     renameOpen.value = false
     toast.add({ severity: 'success', summary: t('success'), detail: t('renamed'), life: 2200 })
     triggerReindex(currentDir.value)
@@ -834,7 +837,7 @@ const pasteItem = async () => {
   }
 
   try {
-    await axios.post(`${API_BASE}/file/${operation}`, { from, to })
+    await axios.post(`${API_BASE.value}/file/${operation}`, { from, to })
     toast.add({ severity: 'success', summary: t('success'), detail: t(operation === 'copy' ? 'copied' : 'moved'), life: 2200 })
     if (operation === 'move') clipboardItem.value = null
     selectedItem.value = null
@@ -853,7 +856,7 @@ const deleteItem = (item) => {
     acceptClass: 'p-button-danger',
     accept: async () => {
       try {
-        await axios.delete(`${API_BASE}/file`, { params: { path: item.path } })
+        await axios.delete(`${API_BASE.value}/file`, { params: { path: item.path } })
         toast.add({ severity: 'success', summary: t('success'), detail: t('deleted'), life: 2200 })
         if (selectedItem.value?.path === item.path) selectedItem.value = null
         if (clipboardItem.value?.item.path === item.path) clipboardItem.value = null
@@ -885,7 +888,7 @@ const copyPath = async (path) => {
 }
 
 const downloadFile = (item) => {
-  window.open(`${API_BASE}/file/content?path=${encodeURIComponent(item.path)}`, '_blank')
+  window.open(`${API_BASE.value}/file/content?path=${encodeURIComponent(item.path)}`, '_blank')
 }
 
 const locateFile = async (path, mode = 'highlight', sortParams = {}) => {
@@ -902,7 +905,7 @@ const locateFile = async (path, mode = 'highlight', sortParams = {}) => {
     return
   }
 
-  const { data } = await axios.get(`${API_BASE}/locate`, {
+  const { data } = await axios.get(`${API_BASE.value}/locate`, {
     params: {
       path: decodeURIComponent(path),
       sortBy: sortParams.sortBy || sortBy.value,

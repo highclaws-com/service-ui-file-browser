@@ -17,6 +17,7 @@ const MarkdownViewer = defineAsyncComponent(() => import('./MarkdownViewer.vue')
 const props = defineProps({
   file: Object,
   apiBase: String,
+  backendBase: String,
   hasNext: Boolean,
   hasPrev: Boolean,
   currentDir: String,
@@ -265,7 +266,7 @@ const handleBackdropClick = (event) => {
             :file-name="file.name"
           />
           <PhotopeaViewer v-else-if="isPhotopea" :key="fileUrl" :file-url="fileUrl" />
-          <WopiViewer v-else-if="isOffice" :key="fileUrl" :file="file" />
+          <WopiViewer v-else-if="isOffice" :key="fileUrl" :file="file" :backend-base="backendBase" />
           <AudioViewer
             v-else-if="isAudio"
             :key="fileUrl"
