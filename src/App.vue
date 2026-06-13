@@ -11,7 +11,7 @@
         </div>
       </template>
       <template #center>
-        <SearchBar />
+        <SearchBar v-if="!isReadonlyContext" />
       </template>
       <template #end>
         <div class="actions-group">
@@ -36,9 +36,10 @@
 </template>
 
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { usePrimeVue } from 'primevue/config'
 import { useTranslation } from 'i18next-vue'
+import { useRoute } from 'vue-router'
 import Button from 'primevue/button'
 import ConfirmDialog from 'primevue/confirmdialog'
 import Menu from 'primevue/menu'
@@ -49,8 +50,10 @@ import SearchBar from './components/SearchBar.vue'
 
 const { i18next, t } = useTranslation()
 const primevue = usePrimeVue()
+const route = useRoute()
 const isDark = ref(false)
 const langMenu = ref()
+const isReadonlyContext = computed(() => route.query.context === 'readonly')
 
 const langItems = [
   { label: 'English', command: () => i18next.changeLanguage('en') },

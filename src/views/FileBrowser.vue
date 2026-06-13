@@ -34,7 +34,7 @@
               @click="downloadFile(selectedRealItem)"
               v-tooltip="t('download')"
             />
-            <template v-if="!isReadonly">
+            <template v-if="!hasRestrictedActions">
               <Button
                 v-if="selectedRealItem && !selectedRealItem.isDir"
                 icon="pi pi-copy"
@@ -81,7 +81,7 @@
           </div>
           <div class="toolbar-action-group general-actions" :class="{ 'hide-on-mobile-selection': selectedRealItem || clipboardItem }">
             <Button :label="t('refresh')" icon="pi pi-refresh" severity="secondary" @click="handleRefresh" />
-            <template v-if="!isReadonly">
+            <template v-if="!hasRestrictedActions">
               <SplitButton :label="t('new')" icon="pi pi-plus" severity="secondary" :model="newOptions" @click="newFolderOpen = true" />
               <FileUpload mode="basic" name="file" multiple customUpload auto chooseIcon="pi pi-upload"
                 :chooseButtonProps="{ severity: 'primary' }" :chooseLabel="t('upload')" @uploader="uploadFile" />
@@ -254,6 +254,7 @@
       :hasPrev="hasPrev"
       :currentDir="currentDir"
       :toAgentPath="toAgentPath"
+      :read-only="isReadonlyContext"
       @close="closeViewer"
       @next="previewRelative(1)"
       @prev="previewRelative(-1)"
@@ -394,7 +395,10 @@ let browserDragDepth = 0
 const pagination = ref(isLayoutDebug ? { page: 1, limit: 5, totalItems: mockFiles.length, totalPages: Math.ceil(mockFiles.length / 5) } : { page: 1, limit: 10, totalItems: 0, totalPages: 1 })
 const sortBy = ref('name')
 const sortOrder = ref('asc')
-const isReadonly = computed(() => !!route.query.readonly)
+const context = computed(() => route.query.context || '')
+const isTutorialContext = computed(() => context.value === 'tutorial')
+const isReadonlyContext = computed(() => context.value === 'readonly')
+const hasRestrictedActions = computed(() => isTutorialContext.value || isReadonlyContext.value)
 const newFolderOpen = ref(false)
 const folderName = ref('')
 const newFileOpen = ref(false)
@@ -687,7 +691,7 @@ const onBrowserDragLeave = (event) => {
 const onBrowserDrop = (event) => {
   browserDragDepth = 0
   isDragOver.value = false
-  if (!isReadonly.value) uploadFile({ files: event.dataTransfer?.files })
+  if (!hasRestrictedActions.value) uploadFile({ files: event.dataTransfer?.files })
 }
 
 const cancelUploadItem = (id) => {

@@ -13,7 +13,8 @@ const props = defineProps({
   fileUrl: String,
   filePath: String,
   currentDir: String,
-  apiBase: String
+  apiBase: String,
+  readOnly: Boolean
 });
 
 const { t, i18next } = useTranslation();
@@ -65,7 +66,7 @@ const sendPathToNewChat = () => {
 };
 
 const saveChanges = async () => {
-  if (!hasChanges.value || saving.value) return;
+  if (props.readOnly || !hasChanges.value || saving.value) return;
   saving.value = true;
   try {
     await axios.put(props.fileUrl, code.value, {
@@ -104,7 +105,7 @@ watch([code, viewMode], renderMarkdown);
 const handleKeyDown = (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') {
     e.preventDefault();
-    saveChanges();
+    if (!props.readOnly) saveChanges();
   }
 };
 </script>
@@ -131,7 +132,7 @@ const handleKeyDown = (e) => {
           @click="sendPathToNewChat"
         />
         <Button
-          v-if="hasChanges || saving"
+          v-if="!props.readOnly && (hasChanges || saving)"
           type="button"
           @click="saveChanges"
           :disabled="saving"
@@ -168,7 +169,7 @@ const handleKeyDown = (e) => {
         theme="vs-dark"
         language="markdown"
         :options="{
-          readOnly: false,
+          readOnly: props.readOnly,
           minimap: { enabled: false },
           scrollBeyondLastLine: false,
           fontSize: 14,
