@@ -323,9 +323,9 @@ const vTooltip = Tooltip
 const { t, i18next } = useTranslation()
 
 watch(() => i18next?.language, (lang) => {
-  if (lang === 'zh') dayjs.locale('zh-cn')
-  else if (lang === 'fr') dayjs.locale('fr')
-  else if (lang === 'ja') dayjs.locale('ja')
+  if (lang === 'zh-CN') dayjs.locale('zh-cn')
+  else if (lang === 'fr-FR') dayjs.locale('fr')
+  else if (lang === 'ja-JP') dayjs.locale('ja')
   else dayjs.locale('en')
 }, { immediate: true })
 
