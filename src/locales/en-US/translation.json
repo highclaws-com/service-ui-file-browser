@@ -29,7 +29,6 @@
   "size": "Size",
   "type": "Type",
   "modified": "Modified",
-  "indexed_at": "Indexed at {{date}}",
   "file_indexed": "File indexed",
   "filename_indexed": "Filename indexed",
   "empty": "This folder is empty",

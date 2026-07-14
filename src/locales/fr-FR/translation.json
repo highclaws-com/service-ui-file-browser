@@ -29,7 +29,6 @@
   "size": "Taille",
   "type": "Type",
   "modified": "Modifié",
-  "indexed_at": "Indexé le {{date}}",
   "file_indexed": "Fichier indexé",
   "filename_indexed": "Nom du fichier indexé",
   "empty": "Ce dossier est vide",

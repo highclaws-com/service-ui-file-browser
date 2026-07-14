@@ -29,7 +29,6 @@
   "size": "大小",
   "type": "类型",
   "modified": "修改时间",
-  "indexed_at": "已索引于 {{date}}",
   "file_indexed": "文件已索引",
   "filename_indexed": "文件名已索引",
   "empty": "此文件夹为空",

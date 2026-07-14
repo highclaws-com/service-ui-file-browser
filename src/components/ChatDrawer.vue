@@ -131,7 +131,12 @@ import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, 
 import { useTranslation } from 'i18next-vue'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
+import 'dayjs/locale/de'
+import 'dayjs/locale/es'
+import 'dayjs/locale/ko'
+import 'dayjs/locale/pt-br'
 import 'dayjs/locale/zh-cn'
+import 'dayjs/locale/zh-tw'
 import 'dayjs/locale/fr'
 import 'dayjs/locale/ja'
 import Avatar from 'primevue/avatar'
@@ -190,9 +195,14 @@ const props = defineProps({
 const { t, i18next } = useTranslation()
 
 watch(() => i18next?.language, (lang) => {
-  if (lang === 'zh-CN') dayjs.locale('zh-cn')
+  if (lang === 'de-DE') dayjs.locale('de')
   else if (lang === 'fr-FR') dayjs.locale('fr')
+  else if (lang === 'zh-CN') dayjs.locale('zh-cn')
+  else if (lang === 'zh-TW') dayjs.locale('zh-tw')
   else if (lang === 'ja-JP') dayjs.locale('ja')
+  else if (lang === 'ko-KR') dayjs.locale('ko')
+  else if (lang === 'es-ES') dayjs.locale('es')
+  else if (lang === 'pt-BR') dayjs.locale('pt-br')
   else dayjs.locale('en')
 }, { immediate: true })
 
