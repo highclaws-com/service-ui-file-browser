@@ -767,7 +767,7 @@ onUnmounted(() => {
   color: var(--p-primary-800);
 }
 
-:global(html.p-dark) .user-avatar {
+.p-dark .user-avatar {
   background: var(--p-primary-800);
   color: var(--p-primary-50);
 }
@@ -795,11 +795,11 @@ onUnmounted(() => {
   border: 1px solid var(--p-surface-300);
 }
 
-:global(html.p-dark) .message-bubble {
+.p-dark .message-bubble {
   border-color: var(--p-surface-700);
 }
 
-:global(html.p-dark) .message-user .message-bubble {
+.p-dark .message-user .message-bubble {
   border-color: var(--p-primary-700);
 }
 
@@ -903,7 +903,7 @@ onUnmounted(() => {
   padding: 0.625rem;
 }
 
-:global(html.p-dark) .composer {
+.p-dark .composer {
   border-color: var(--p-toolbar-border-color);
 }
 
