@@ -29,9 +29,12 @@
           <div v-if="selectedRealItem || (clipboardItem && !selectedItem)" class="toolbar-action-group selected-actions">
             <Button
               v-if="selectedRealItem && !selectedRealItem.isDir"
+              as="a"
+              :href="`${API_BASE}/file/content?path=${encodeURIComponent(selectedRealItem.path)}`"
+              target="_blank"
+              download
               icon="pi pi-download"
               severity="secondary"
-              @click="downloadFile(selectedRealItem)"
               v-tooltip="t('download')"
             />
             <template v-if="!hasRestrictedActions">
