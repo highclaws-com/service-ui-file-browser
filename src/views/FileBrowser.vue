@@ -1320,11 +1320,35 @@ onUnmounted(() => {
   .file-browser-toolbar {
     flex-wrap: wrap;
     gap: 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .file-browser-toolbar :deep(.p-toolbar-end) {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .toolbar-actions {
     width: 100%;
-    justify-content: flex-end;
+    max-width: 100%;
+    justify-content: flex-start;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .toolbar-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toolbar-action-group {
+    flex: 0 0 auto;
   }
 
   .hide-on-mobile-selection {
