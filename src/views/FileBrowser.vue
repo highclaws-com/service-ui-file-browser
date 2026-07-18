@@ -1322,6 +1322,19 @@ onUnmounted(() => {
   .toolbar-actions {
     width: 100%;
     justify-content: flex-end;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .toolbar-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toolbar-action-group {
+    flex: 0 0 auto;
   }
 
   .hide-on-mobile-selection {
