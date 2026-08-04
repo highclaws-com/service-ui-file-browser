@@ -9,11 +9,19 @@ const mockIndexingFiles = [
   'design-review.md',
 ]
 
+export const getWorktreeFromPath = (path = '/') => {
+  // Array destructuring takes only the first segment.
+  const [worktree] = (path || '/').split('/').filter(Boolean)
+  return worktree || ''
+}
+
 export const triggerReindex = async (path = '/') => {
+  // `path` must be an unencoded path.
   if (isLayoutDebug) return mockIndexingFiles
   if (!SEARCH_API_BASE) return
   try {
-    const [worktree] = (path || '/').split('/').filter(Boolean)
+    const worktree = getWorktreeFromPath(path)
+    // worktree is a URL path parameter, so it must be encoded.
     const indexUrl = worktree
       ? `${SEARCH_API_BASE}/index/${encodeURIComponent(worktree)}`
       : `${SEARCH_API_BASE}/index`
@@ -22,8 +30,9 @@ export const triggerReindex = async (path = '/') => {
       .map((item) => item.info?.filepath?.split('/').filter(Boolean).at(-1))
       .filter(Boolean)
       .slice(0, 3)
-  } catch {
+  } catch (error) {
     // Indexing is best-effort; UI actions should not fail because indexing did.
+    console.warn('Failed to trigger search indexing', error)
   }
   return []
 }

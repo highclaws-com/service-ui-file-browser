@@ -89,7 +89,7 @@ import axios from 'axios'
 import InputText from 'primevue/inputtext'
 import SearchHelp from './SearchHelp.vue'
 import SearchResultItem from './SearchResultItem.vue'
-import { triggerReindex } from '../reindex'
+import { getWorktreeFromPath, triggerReindex } from '../reindex'
 
 const { t } = useTranslation()
 const route = useRoute()
@@ -108,7 +108,8 @@ const searchPageSize = isLayoutDebug ? 3 : 4
 
 const handleSearchFocus = async () => {
   isSearchFocused.value = true
-  indexingFiles.value = await triggerReindex(route.path)
+  // FileBrowser encodes route segments with encodePathParts; triggerReindex expects a plain path.
+  indexingFiles.value = await triggerReindex(decodeURIComponent(route.path))
 }
 
 const tagHints = [
@@ -211,7 +212,9 @@ const runSearch = (force = false) => {
       const payload = { query, limit: 30, snippet_length: 400, snippet_margin: 40 }
       if (tagMatches.length) payload.tags = tagMatches
 
-      const [worktree] = (route.path || '/').split('/').filter(Boolean)
+      // FileBrowser encodes route segments with encodePathParts.
+      // path_prefix is plain text in the JSON body, so decode it first.
+      const worktree = getWorktreeFromPath(decodeURIComponent(route.path))
       if (worktree) payload.path_prefix = `/${worktree}`
 
       const { data } = await axios.post(`${SEARCH_API_BASE}/search/${method}`, payload)
