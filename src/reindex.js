@@ -9,6 +9,11 @@ const mockIndexingFiles = [
   'design-review.md',
 ]
 
+const mockIndexStats = {
+  scanned_files: 1842,
+  indexed_files: 1671,
+}
+
 export const getWorktreeFromPath = (path = '/') => {
   // Array destructuring takes only the first segment.
   const [worktree] = (path || '/').split('/').filter(Boolean)
@@ -17,8 +22,8 @@ export const getWorktreeFromPath = (path = '/') => {
 
 export const triggerReindex = async (path = '/') => {
   // `path` must be an unencoded path.
-  if (isLayoutDebug) return mockIndexingFiles
-  if (!SEARCH_API_BASE) return
+  if (isLayoutDebug) return { indexingFiles: mockIndexingFiles, stats: mockIndexStats }
+  if (!SEARCH_API_BASE) return { indexingFiles: [], stats: null }
   try {
     const worktree = getWorktreeFromPath(path)
     // worktree is a URL path parameter, so it must be encoded.
@@ -26,13 +31,15 @@ export const triggerReindex = async (path = '/') => {
       ? `${SEARCH_API_BASE}/index/${encodeURIComponent(worktree)}`
       : `${SEARCH_API_BASE}/index`
     const { data } = await axios.post(indexUrl)
-    return (data?.progress?.index_buffer || [])
+    const indexingFiles = (data?.indexer_progress?.index_buffer || [])
       .map((item) => item.info?.filepath?.split('/').filter(Boolean).at(-1))
       .filter(Boolean)
       .slice(0, 3)
+    const stats = { scanned_files: data.scanned_files, indexed_files: data.indexed_files }
+    return { indexingFiles, stats }
   } catch (error) {
     // Indexing is best-effort; UI actions should not fail because indexing did.
     console.warn('Failed to trigger search indexing', error)
   }
-  return []
+  return { indexingFiles: [], stats: null }
 }

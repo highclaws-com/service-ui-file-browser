@@ -24,6 +24,7 @@
         v-if="!searchQuery"
         :tag-hints="tagHints"
         :indexing-files="indexingFiles"
+        :index-stats="indexStats"
         @insert="insertToSearch"
       />
 
@@ -101,6 +102,7 @@ const searchResults = ref([])
 const isSearchLoading = ref(false)
 const searchPage = ref(1)
 const indexingFiles = ref([])
+const indexStats = ref(null)
 
 const SEARCH_API_BASE = import.meta.env.VITE_SEARCH_API_URL
 const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
@@ -109,7 +111,9 @@ const searchPageSize = isLayoutDebug ? 3 : 4
 const handleSearchFocus = async () => {
   isSearchFocused.value = true
   // FileBrowser encodes route segments with encodePathParts; triggerReindex expects a plain path.
-  indexingFiles.value = await triggerReindex(decodeURIComponent(route.path))
+  const result = await triggerReindex(decodeURIComponent(route.path))
+  indexingFiles.value = result?.indexingFiles || []
+  indexStats.value = result?.stats || null
 }
 
 const tagHints = [

@@ -1,9 +1,5 @@
 <template>
   <div class="p-4 text-sm search-help">
-    <div v-if="indexingFiles.length" class="indexing-status mb-3">
-      {{ t('currently_indexing') }}: {{ indexingFiles.join(', ') }}...
-    </div>
-
     <p class="font-semibold mt-3 mb-2 help-title">{{ t('search_special_modes') }}</p>
     <div class="flex flex-col gap-2 mb-4">
       <div v-for="command in commandHints" :key="command.value" class="flex items-center gap-2">
@@ -32,6 +28,28 @@
         <span class="text-xs">{{ t(item.descKey) }}</span>
       </div>
     </div>
+
+    <div class="footer-info mt-4 pt-3">
+      <div v-if="indexingFiles.length" class="indexing-status">
+        {{ t('currently_indexing') }}: {{ indexingFiles.join(', ') }}...
+      </div>
+
+      <div
+        v-if="indexStats && typeof indexStats.scanned_files === 'number'"
+        class="index-stats"
+      >
+        <i class="pi pi-database" />
+        <span class="stat-item">
+          <span class="stat-label">{{ t('search_scanned_files') }}</span>
+          <b>{{ indexStats.scanned_files.toLocaleString() }}</b>
+        </span>
+        <span class="stat-sep">·</span>
+        <span class="stat-item">
+          <span class="stat-label">{{ t('search_indexed_files') }}</span>
+          <b>{{ indexStats.indexed_files.toLocaleString() }}</b>
+        </span>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -42,6 +60,7 @@ import { formatTagDisplay } from './searchTagDisplay'
 defineProps({
   tagHints: { type: Array, required: true },
   indexingFiles: { type: Array, default: () => [] },
+  indexStats: { type: Object, default: null },
 })
 
 defineEmits(['insert'])
@@ -79,6 +98,44 @@ const commandHints = [
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.footer-info {
+  border-top: 1px solid var(--p-surface-200);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+}
+
+.index-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.index-stats .pi-database {
+  font-size: 0.7rem;
+}
+
+.index-stats .stat-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.index-stats .stat-label {
+  color: var(--p-text-muted-color);
+}
+
+.index-stats b {
+  color: var(--p-text-color);
+  font-weight: 600;
+}
+
+.index-stats .stat-sep {
+  color: var(--p-surface-400);
 }
 
 .p-dark .cmd-btn {

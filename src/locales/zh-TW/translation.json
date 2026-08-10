@@ -24,6 +24,8 @@
   "search_ext_filter_desc": "依檔案副檔名篩選",
   "search_filename_filter_desc": "依指定檔名篩選",
   "search_custom_tag_desc": "依您設定的自訂標籤篩選",
+  "search_scanned_files": "已掃描檔案",
+  "search_indexed_files": "已索引檔案",
   "close": "關閉",
   "name": "名稱",
   "size": "大小",

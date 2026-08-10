@@ -24,6 +24,8 @@
   "search_ext_filter_desc": "파일 확장자로 필터링",
   "search_filename_filter_desc": "특정 파일 이름으로 필터링",
   "search_custom_tag_desc": "지정한 사용자 지정 태그로 필터링",
+  "search_scanned_files": "스캔된 파일",
+  "search_indexed_files": "인덱싱된 파일",
   "close": "닫기",
   "name": "이름",
   "size": "크기",

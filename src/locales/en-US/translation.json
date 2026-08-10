@@ -24,6 +24,8 @@
   "search_ext_filter_desc": "Filter by file extension",
   "search_filename_filter_desc": "Filter by specific filename",
   "search_custom_tag_desc": "Filter by custom tags you assigned",
+  "search_scanned_files": "Scanned files",
+  "search_indexed_files": "Indexed files",
   "close": "Close",
   "name": "Name",
   "size": "Size",

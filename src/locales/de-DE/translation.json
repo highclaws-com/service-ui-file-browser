@@ -24,6 +24,8 @@
   "search_ext_filter_desc": "Nach Dateierweiterung filtern",
   "search_filename_filter_desc": "Nach einem bestimmten Dateinamen filtern",
   "search_custom_tag_desc": "Nach selbst vergebenen Tags filtern",
+  "search_scanned_files": "Gescannte Dateien",
+  "search_indexed_files": "Indizierte Dateien",
   "close": "Schließen",
   "name": "Name",
   "size": "Größe",

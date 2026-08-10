@@ -24,6 +24,8 @@
   "search_ext_filter_desc": "Filtrar por extensión de archivo",
   "search_filename_filter_desc": "Filtrar por un nombre de archivo específico",
   "search_custom_tag_desc": "Filtrar por etiquetas personalizadas que asignó",
+  "search_scanned_files": "Archivos escaneados",
+  "search_indexed_files": "Archivos indexados",
   "close": "Cerrar",
   "name": "Nombre",
   "size": "Tamaño",

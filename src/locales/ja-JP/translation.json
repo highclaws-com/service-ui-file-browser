@@ -24,6 +24,8 @@
   "search_ext_filter_desc": "ファイル拡張子で絞り込み",
   "search_filename_filter_desc": "特定のファイル名で絞り込み",
   "search_custom_tag_desc": "設定したカスタムタグで絞り込み",
+  "search_scanned_files": "スキャン済みファイル",
+  "search_indexed_files": "インデックス済みファイル",
   "close": "閉じる",
   "name": "名前",
   "size": "サイズ",
