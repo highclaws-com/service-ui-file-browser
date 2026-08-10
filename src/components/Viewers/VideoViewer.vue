@@ -122,6 +122,6 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="h-full w-full bg-black relative" @click.capture="handleViewerTap">
-    <div ref="artRef" class="w-full h-full absolute inset-0"></div>
+    <div ref="artRef" class="w-full h-full absolute inset-0 flex items-center"></div>
   </div>
 </template>
