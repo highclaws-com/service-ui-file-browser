@@ -112,73 +112,68 @@ const handleKeyDown = (e) => {
 </script>
 
 <template>
-  <div class="h-full w-full relative bg-gray-900 flex flex-col" @keydown="handleKeyDown">
-    <!-- Toolbar -->
-    <div class="flex items-center justify-between px-4 py-2 bg-gray-800 border-b border-gray-700 shrink-0">
-      <div class="flex items-center space-x-1">
-        <SelectButton
-          v-model="viewMode"
-          :options="viewModeOptions"
-          optionLabel="name"
-          optionValue="value"
-          :allowEmpty="false"
-        />
-      </div>
-
-      <div class="flex items-center space-x-2">
-        <Button
-          v-if="props.isTutorialContext && !hasChanges && !saving"
-          :label="t('send_to_ai')"
-          icon="pi pi-send"
-          @click="sendPathToNewChat"
-        />
-        <Button
-          v-if="!props.isReadOnlyContext && (hasChanges || saving)"
-          type="button"
-          @click="saveChanges"
-          :disabled="saving"
-          :loading="saving"
-          icon="pi pi-save"
-          :label="saving ? t('saving') : t('save')"
-        />
-      </div>
+  <div class="h-full w-full relative bg-gray-900" @keydown="handleKeyDown">
+    <div v-if="loading" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-gray-900 z-10">
+      <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
+      Loading content...
+    </div>
+    <div v-if="error" class="absolute inset-0 flex items-center justify-center text-red-400 bg-gray-900 z-10 flex-col">
+      <FileCode2 class="w-16 h-16 mb-4 opacity-50" />
+      {{ error }}
     </div>
 
-    <!-- Content Area -->
-    <div class="flex-1 overflow-hidden relative">
-      <div v-if="loading" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-gray-900 z-10">
-        <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
-        Loading content...
-      </div>
-      <div v-if="error" class="absolute inset-0 flex items-center justify-center text-red-400 bg-gray-900 z-10 flex-col">
-        <FileCode2 class="w-16 h-16 mb-4 opacity-50" />
-        {{ error }}
-      </div>
-
-      <!-- Preview Mode -->
-      <div
-        v-if="viewMode === 'preview' && !loading && !error"
-        class="h-full w-full overflow-auto bg-white text-gray-900 p-8 md:p-12"
-      >
-        <div class="max-w-4xl mx-auto markdown-body" v-html="renderedHtml"></div>
-      </div>
-
-      <!-- Source Mode -->
-      <vue-monaco-editor
-        v-if="viewMode === 'source' && !loading && !error"
-        v-model:value="code"
-        theme="vs-dark"
-        language="markdown"
-        :options="{
-          readOnly: props.isReadOnlyContext,
-          minimap: { enabled: false },
-          scrollBeyondLastLine: false,
-          fontSize: 14,
-          fontFamily: 'Consolas, monospace'
-        }"
-        class="h-full w-full"
+    <!-- Floating controls -->
+    <div v-if="!loading && !error" class="absolute top-4 right-6 z-20 flex items-center space-x-2">
+      <Button
+        v-if="props.isTutorialContext && !hasChanges && !saving"
+        :label="t('send_to_ai')"
+        icon="pi pi-send"
+        @click="sendPathToNewChat"
+        class="shadow-lg"
+      />
+      <Button
+        v-if="!props.isReadOnlyContext && (hasChanges || saving)"
+        type="button"
+        @click="saveChanges"
+        :disabled="saving"
+        :loading="saving"
+        icon="pi pi-save"
+        :label="saving ? t('saving') : t('save')"
+        class="shadow-lg"
+      />
+      <SelectButton
+        v-model="viewMode"
+        :options="viewModeOptions"
+        optionLabel="name"
+        optionValue="value"
+        :allowEmpty="false"
+        class="shadow-lg"
       />
     </div>
+
+    <!-- Preview Mode -->
+    <div
+      v-if="viewMode === 'preview' && !loading && !error"
+      class="h-full w-full overflow-auto bg-white text-gray-900 p-8 md:p-12"
+    >
+      <div class="max-w-4xl mx-auto markdown-body" v-html="renderedHtml"></div>
+    </div>
+
+    <!-- Source Mode -->
+    <vue-monaco-editor
+      v-if="viewMode === 'source' && !loading && !error"
+      v-model:value="code"
+      theme="vs-dark"
+      language="markdown"
+      :options="{
+        readOnly: props.isReadOnlyContext,
+        minimap: { enabled: false },
+        scrollBeyondLastLine: false,
+        fontSize: 14,
+        fontFamily: 'Consolas, monospace'
+      }"
+      class="h-full w-full"
+    />
   </div>
 </template>
 
