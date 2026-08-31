@@ -87,8 +87,18 @@ const extension = computed(() => {
   return props.file.name.split('.').pop().toLowerCase();
 });
 
+const codeExtensions = new Set([
+  'js', 'ts', 'vue', 'py', 'json', 'txt', 'html', 'css', 'go',
+  'yaml', 'yml', 'ini', 'config', 'cfg', 'toml', 'env',
+  'sh', 'bash', 'diff', 'patch',
+  'xml', 'sql', 'dockerfile', 'makefile', 'log', 'csv',
+  'rs', 'rb', 'php', 'java', 'c', 'cpp', 'h', 'hpp',
+  'swift', 'kt', 'r', 'lua', 'pl', 'ex', 'exs', 'zig', 'nim',
+  'conf', 'properties'
+]);
+
 const isMarkdown = computed(() => extension.value === 'md');
-const isCode = computed(() => !isMarkdown.value && ['js', 'ts', 'vue', 'py', 'json', 'txt', 'html', 'css', 'go', 'yaml', 'yml', 'ini', 'config', 'cfg', 'toml', 'env', 'sh', 'bash', 'xml', 'sql', 'dockerfile', 'makefile', 'log', 'csv', 'rs', 'rb', 'php', 'java', 'c', 'cpp', 'h', 'hpp', 'swift', 'kt', 'r', 'lua', 'pl', 'ex', 'exs', 'zig', 'nim', 'conf', 'properties'].includes(extension.value));
+const isCode = computed(() => !isMarkdown.value && codeExtensions.has(extension.value));
 const isPdf = computed(() => ['pdf'].includes(extension.value));
 const isVideo = computed(() => ['mp4', 'm4v', 'mov', 'webm', 'ogg', 'ogv', 'mkv', 'avi', 'wmv', 'flv', 'mpeg', 'mpg', '3gp', '3g2', 'ts', 'm2ts', 'mts'].includes(extension.value));
 const isImage = computed(() => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(extension.value));
