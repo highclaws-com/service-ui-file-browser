@@ -4,6 +4,7 @@
   "dark_mode": "深色模式",
   "light_mode": "淺色模式",
   "refresh": "重新整理",
+  "preview_refreshed": "預覽已重新整理",
   "go_up": "返回上層",
   "upload": "上傳",
   "recent_uploads": "最近上傳（{{done}}/{{total}}）",

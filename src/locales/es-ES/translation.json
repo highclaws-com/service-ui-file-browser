@@ -4,6 +4,7 @@
   "dark_mode": "Modo oscuro",
   "light_mode": "Modo claro",
   "refresh": "Actualizar",
+  "preview_refreshed": "Vista previa actualizada",
   "go_up": "Subir",
   "upload": "Subir",
   "recent_uploads": "Subidas recientes ({{done}}/{{total}})",

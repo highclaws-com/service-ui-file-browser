@@ -4,6 +4,7 @@
   "dark_mode": "다크 모드",
   "light_mode": "라이트 모드",
   "refresh": "새로 고침",
+  "preview_refreshed": "미리보기를 새로 고쳤습니다",
   "go_up": "상위로",
   "upload": "업로드",
   "recent_uploads": "최근 업로드 ({{done}}/{{total}})",

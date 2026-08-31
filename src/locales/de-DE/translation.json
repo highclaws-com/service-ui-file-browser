@@ -4,6 +4,7 @@
   "dark_mode": "Dunkler Modus",
   "light_mode": "Heller Modus",
   "refresh": "Aktualisieren",
+  "preview_refreshed": "Vorschau aktualisiert",
   "go_up": "Nach oben",
   "upload": "Hochladen",
   "recent_uploads": "Letzte Uploads ({{done}}/{{total}})",

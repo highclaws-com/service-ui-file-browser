@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed, watch, defineAsyncComponent } from 'vue';
 import { useTranslation } from 'i18next-vue';
+import { useToast } from 'primevue/usetoast';
 import Button from 'primevue/button';
 import Tooltip from 'primevue/tooltip';
 import CodeViewer from './CodeViewer.vue';
@@ -29,10 +30,12 @@ const props = defineProps({
 const emit = defineEmits(['close', 'next', 'prev']);
 
 const { t } = useTranslation();
+const toast = useToast();
 const vTooltip = Tooltip;
 
 const copied = ref(false);
 const isFullscreen = ref(false);
+const previewRevision = ref(0);
 const videoPlaybackUrl = ref('');
 const videoPlaybackType = ref('');
 const videoPlaybackLoading = ref(false);
@@ -100,6 +103,13 @@ const fileUrl = computed(() => {
   return `${props.apiBase}/file/content?path=${encodeURIComponent(props.file.path)}`;
 });
 
+const previewFileUrl = computed(() => `${fileUrl.value}&refresh=${previewRevision.value}`);
+
+const refreshPreview = () => {
+  previewRevision.value++;
+  toast.add({ severity: 'success', summary: t('success'), detail: t('preview_refreshed'), life: 2200 });
+};
+
 const loadVideoPlayback = async () => {
   if (!isVideo.value) return;
 
@@ -140,7 +150,7 @@ const loadVideoPlayback = async () => {
   }
 };
 
-watch(() => props.file.path, loadVideoPlayback, { immediate: true });
+watch([() => props.file.path, previewRevision], loadVideoPlayback, { immediate: true });
 
 const handleBackdropClick = (event) => {
   if (event.target.classList.contains('viewer-backdrop')) emit('close');
@@ -195,6 +205,15 @@ const handleBackdropClick = (event) => {
 
           <div class="viewer-file-actions">
             <Button
+              icon="pi pi-refresh"
+              text
+              rounded
+              severity="secondary"
+              @click="refreshPreview"
+              v-tooltip="t('refresh')"
+              :aria-label="t('refresh')"
+            />
+            <Button
               as="a"
               :href="fileUrl"
               target="_blank"
@@ -231,8 +250,8 @@ const handleBackdropClick = (event) => {
         <div class="viewer-content">
           <MarkdownViewer
             v-if="isMarkdown"
-            :key="fileUrl"
-            :file-url="fileUrl"
+            :key="previewFileUrl"
+            :file-url="previewFileUrl"
             :file-path="toAgentPath(file.path)"
             :current-dir="currentDir"
             :api-base="apiBase"
@@ -241,12 +260,12 @@ const handleBackdropClick = (event) => {
           />
           <CodeViewer
             v-else-if="isCode"
-            :key="fileUrl"
-            :file-url="fileUrl"
+            :key="previewFileUrl"
+            :file-url="previewFileUrl"
             :language="extension"
             :is-read-only-context="isReadOnlyContext"
           />
-          <PdfViewer v-else-if="isPdf" :key="fileUrl" :file-url="fileUrl" />
+          <PdfViewer v-else-if="isPdf" :key="previewFileUrl" :file-url="previewFileUrl" />
           <template v-else-if="isVideo">
             <div v-if="videoPlaybackLoading" class="viewer-status">
               Preparing compatible video stream...
@@ -263,19 +282,19 @@ const handleBackdropClick = (event) => {
           </template>
           <ImageViewer
             v-else-if="isImage"
-            :key="fileUrl"
-            :file-url="fileUrl"
+            :key="previewFileUrl"
+            :file-url="previewFileUrl"
             :file-name="file.name"
           />
-          <PhotopeaViewer v-else-if="isPhotopea" :key="fileUrl" :file-url="fileUrl" />
-          <WopiViewer v-else-if="isOffice" :key="fileUrl" :file="file" :backend-base="backendBase" />
+          <PhotopeaViewer v-else-if="isPhotopea" :key="previewFileUrl" :file-url="previewFileUrl" />
+          <WopiViewer v-else-if="isOffice" :key="previewFileUrl" :file="file" :backend-base="backendBase" />
           <AudioViewer
             v-else-if="isAudio"
-            :key="fileUrl"
-            :file-url="fileUrl"
+            :key="previewFileUrl"
+            :file-url="previewFileUrl"
             :file-name="file.name"
           />
-          <FallbackViewer v-else :key="fileUrl" :file="file" :file-url="fileUrl" />
+          <FallbackViewer v-else :key="previewFileUrl" :file="file" :file-url="previewFileUrl" />
         </div>
       </div>
     </div>
