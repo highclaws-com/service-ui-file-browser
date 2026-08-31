@@ -1,11 +1,14 @@
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useTranslation } from 'i18next-vue';
 import { Play, Pause, Volume2, VolumeX, RotateCcw, RotateCw } from 'lucide-vue-next';
 
 const props = defineProps({
   fileUrl: String,
   fileName: String
 });
+
+const { t } = useTranslation();
 
 const audioRef = ref(null);
 const isPlaying = ref(false);
@@ -93,7 +96,7 @@ onMounted(() => {
     
     <!-- Title -->
     <h2 class="text-white text-2xl font-semibold tracking-wide truncate max-w-lg mb-2 text-center">{{ fileName }}</h2>
-    <p class="text-gray-400 text-sm mb-12">Audio File</p>
+    <p class="text-gray-400 text-sm mb-12">{{ t('audio_file') }}</p>
 
     <!-- Controls -->
     <div class="w-full max-w-md bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50">
@@ -137,8 +140,8 @@ onMounted(() => {
             type="button"
             @click="seekRelative(-SEEK_BACKWARD_SECONDS)"
             class="relative w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
-            title="Back 15 seconds"
-            aria-label="Back 15 seconds"
+            :title="t('seek_backward_seconds', { seconds: SEEK_BACKWARD_SECONDS })"
+            :aria-label="t('seek_backward_seconds', { seconds: SEEK_BACKWARD_SECONDS })"
           >
             <RotateCcw class="w-8 h-8" />
             <span class="absolute text-[0.65rem] font-bold leading-none">15</span>
@@ -155,8 +158,8 @@ onMounted(() => {
             type="button"
             @click="seekRelative(SEEK_FORWARD_SECONDS)"
             class="relative w-10 h-10 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors active:scale-95"
-            title="Forward 30 seconds"
-            aria-label="Forward 30 seconds"
+            :title="t('seek_forward_seconds', { seconds: SEEK_FORWARD_SECONDS })"
+            :aria-label="t('seek_forward_seconds', { seconds: SEEK_FORWARD_SECONDS })"
           >
             <RotateCw class="w-8 h-8" />
             <span class="absolute text-[0.65rem] font-bold leading-none">30</span>

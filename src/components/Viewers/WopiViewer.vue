@@ -1,10 +1,13 @@
 <script setup>
 import { onMounted, ref } from 'vue';
+import { useTranslation } from 'i18next-vue';
 
 const props = defineProps({
   file: Object,
   backendBase: String
 });
+
+const { t } = useTranslation();
 
 const formRef = ref(null);
 
@@ -58,7 +61,7 @@ onMounted(async () => {
     <div v-if="!isConfigured" class="absolute inset-0 flex items-center justify-center bg-gray-100 z-10">
       <div class="text-center text-gray-600">
         <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
-        <p>Connecting to WOPI server...</p>
+        <p>{{ t('wopi_connecting') }}</p>
       </div>
     </div>
 

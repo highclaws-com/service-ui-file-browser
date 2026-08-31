@@ -29,7 +29,7 @@
       />
 
       <div v-else-if="isSearchLoading" class="loading-state">
-        Searching...
+        {{ t('searching') }}
       </div>
 
       <template v-else>
@@ -53,7 +53,7 @@
         </ul>
 
         <div v-else class="empty-state">
-          {{ t('no_results') || 'No results found.' }}
+          {{ t('no_results') }}
         </div>
 
         <div v-if="searchTotalPages > 1" class="dropdown-pagination flex items-center sticky bottom-0 w-full overflow-hidden">

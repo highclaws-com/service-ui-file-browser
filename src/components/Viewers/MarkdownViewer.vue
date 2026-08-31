@@ -79,7 +79,7 @@ const saveChanges = async () => {
     toast.add({ severity: 'success', summary: t('success'), detail: t('saved'), life: 2200 });
   } catch (err) {
     console.error('Failed to save file:', err);
-    alert('Failed to save file');
+    alert(t('file_save_failed'));
   } finally {
     saving.value = false;
   }
@@ -95,7 +95,7 @@ onMounted(async () => {
     await renderMarkdown();
   } catch (err) {
     console.error(err);
-    error.value = 'Failed to load markdown content.';
+    error.value = t('markdown_load_failed');
   } finally {
     loading.value = false;
   }
@@ -115,7 +115,7 @@ const handleKeyDown = (e) => {
   <div class="h-full w-full relative bg-gray-900" @keydown="handleKeyDown">
     <div v-if="loading" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-gray-900 z-10">
       <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
-      Loading content...
+      {{ t('content_loading') }}
     </div>
     <div v-if="error" class="absolute inset-0 flex items-center justify-center text-red-400 bg-gray-900 z-10 flex-col">
       <FileCode2 class="w-16 h-16 mb-4 opacity-50" />

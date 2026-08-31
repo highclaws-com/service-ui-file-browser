@@ -107,7 +107,7 @@ const previewFileUrl = computed(() => `${fileUrl.value}&refresh=${previewRevisio
 
 const refreshPreview = () => {
   previewRevision.value++;
-  toast.add({ severity: 'success', summary: t('success'), detail: t('preview_refreshed'), life: 2200 });
+  toast.add({ severity: 'secondary', summary: t('refresh'), detail: t('preview_refreshing'), life: 2200 });
 };
 
 const loadVideoPlayback = async () => {
@@ -122,7 +122,7 @@ const loadVideoPlayback = async () => {
 
   try {
     const res = await fetch(`${props.apiBase}/file/playback/start?path=${encodeURIComponent(props.file.path)}`);
-    if (!res.ok) throw new Error(`Video stream preparation failed (${res.status})`);
+    if (!res.ok) throw new Error(t('video_prepare_failed_status', { status: res.status }));
 
     let playback = await res.json();
     while (playback.status === 'processing' || playback.status === 'idle') {
@@ -130,12 +130,12 @@ const loadVideoPlayback = async () => {
       if (requestId !== videoPlaybackRequest) return;
 
       const statusRes = await fetch(`${props.apiBase}/file/playback/status`);
-      if (!statusRes.ok) throw new Error(`Video stream preparation failed (${statusRes.status})`);
+      if (!statusRes.ok) throw new Error(t('video_prepare_failed_status', { status: statusRes.status }));
       playback = await statusRes.json();
     }
 
     if (requestId !== videoPlaybackRequest) return;
-    if (playback.status !== 'ready') throw new Error(playback.error || 'Video stream preparation failed');
+    if (playback.status !== 'ready') throw new Error(playback.error || t('video_prepare_failed'));
 
     videoPlaybackType.value = playback.type;
     videoPlaybackUrl.value = playback.url.startsWith('http')
@@ -143,7 +143,7 @@ const loadVideoPlayback = async () => {
       : `${props.apiBase}/${playback.url.replace(/^\/+/, '')}`;
   } catch (err) {
     if (requestId !== videoPlaybackRequest) return;
-    videoPlaybackError.value = err.message || 'Failed to prepare video stream';
+    videoPlaybackError.value = err.message || t('video_prepare_failed');
   } finally {
     if (requestId !== videoPlaybackRequest) return;
     videoPlaybackLoading.value = false;
@@ -268,7 +268,7 @@ const handleBackdropClick = (event) => {
           <PdfViewer v-else-if="isPdf" :key="previewFileUrl" :file-url="previewFileUrl" />
           <template v-else-if="isVideo">
             <div v-if="videoPlaybackLoading" class="viewer-status">
-              Preparing compatible video stream...
+              {{ t('video_preparing') }}
             </div>
             <div v-else-if="videoPlaybackError" class="viewer-status viewer-error">
               {{ videoPlaybackError }}

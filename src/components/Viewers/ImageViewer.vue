@@ -1,10 +1,13 @@
 <script setup>
 import { ref } from 'vue';
+import { useTranslation } from 'i18next-vue';
 
 const props = defineProps({
   fileUrl: String,
   fileName: String
 });
+
+const { t } = useTranslation();
 
 const scale = ref(1);
 const isDragging = ref(false);
@@ -58,7 +61,7 @@ const reset = () => {
       <span class="text-sm font-medium min-w-[3rem] text-center w-12">{{ Math.round(scale * 100) }}%</span>
       <button @click="scale = Math.min(5, scale + 0.2)" class="hover:text-blue-400 font-mono text-xl leading-none px-2">+</button>
       <div class="w-px h-4 bg-gray-600 mx-2"></div>
-      <button @click="reset" class="text-xs hover:text-blue-400 font-medium uppercase tracking-wider">Reset</button>
+      <button @click="reset" class="text-xs hover:text-blue-400 font-medium uppercase tracking-wider">{{ t('reset') }}</button>
     </div>
 
     <!-- Image -->

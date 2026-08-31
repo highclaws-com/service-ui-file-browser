@@ -499,8 +499,8 @@ const joinPath = (dir, name) => `${dir === '/' ? '' : dir}/${name}`.replace(/\/+
 
 const cloneFileName = (name) => {
   const dot = name.lastIndexOf('.')
-  if (dot > 0) return `${name.slice(0, dot)} (copy)${name.slice(dot)}`
-  return `${name} (copy)`
+  if (dot > 0) return t('copy_file_name', { name: name.slice(0, dot), extension: name.slice(dot) })
+  return t('copy_item_name', { name })
 }
 
 const errCode2Msg = (err) => {
@@ -897,7 +897,7 @@ const copyPath = async (path) => {
     }
     toast.add({ severity: 'success', summary: t('success'), detail: t('copied'), life: 1500 })
   } catch (err) {
-    toast.add({ severity: 'error', summary: t('error'), detail: err.message || 'Failed to copy', life: 1500 })
+    toast.add({ severity: 'error', summary: t('error'), detail: err.message || t('copy_failed'), life: 1500 })
   }
 }
 

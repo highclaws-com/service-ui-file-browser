@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
 import axios from 'axios';
+import { useTranslation } from 'i18next-vue';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
 import { FileCode2, Save, Check } from 'lucide-vue-next';
 
@@ -9,6 +10,8 @@ const props = defineProps({
   language: String,
   isReadOnlyContext: Boolean
 });
+
+const { t } = useTranslation();
 
 const code = ref('');
 const originalCode = ref('');
@@ -56,7 +59,7 @@ const saveChanges = async () => {
     }, 3000);
   } catch (err) {
     console.error('Failed to save file:', err);
-    alert('Failed to save file');
+    alert(t('file_save_failed'));
   } finally {
     saving.value = false;
   }
@@ -70,7 +73,7 @@ onMounted(async () => {
     originalCode.value = textData;
   } catch (err) {
     console.error(err);
-    error.value = 'Failed to load code content.';
+    error.value = t('code_load_failed');
   } finally {
     loading.value = false;
   }
@@ -88,7 +91,7 @@ const handleKeyDown = (e) => {
   <div class="h-full w-full relative" @keydown="handleKeyDown">
     <div v-if="loading" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-gray-900 z-10">
       <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
-      Loading syntax highlighting...
+      {{ t('syntax_highlighting_loading') }}
     </div>
     <div v-if="error" class="absolute inset-0 flex items-center justify-center text-red-400 bg-gray-900 z-10 flex-col">
       <FileCode2 class="w-16 h-16 mb-4 opacity-50" />
@@ -105,7 +108,7 @@ const handleKeyDown = (e) => {
       >
         <div v-if="saving" class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
         <Save v-else class="w-4 h-4 mr-2" />
-        {{ saving ? 'Saving...' : 'Save Changes (Ctrl+S)' }}
+        {{ saving ? t('saving') : t('save_changes_shortcut', { shortcut: 'Ctrl+S' }) }}
       </button>
       
       <!-- Success indicator -->
@@ -114,7 +117,7 @@ const handleKeyDown = (e) => {
         class="flex items-center px-4 py-2 bg-green-600 text-white rounded shadow-lg font-medium text-sm transition-opacity duration-300"
       >
         <Check class="w-4 h-4 mr-2" />
-        Saved successfully
+        {{ t('saved') }}
       </div>
     </div>
     
