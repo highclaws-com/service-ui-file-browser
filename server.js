@@ -10,7 +10,10 @@ const port = process.env.PORT || 8080;
 
 app.get('/wopi-token', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ token: process.env.WOPI_TOKEN || 'dummy_wopi_token' });
+  res.json({
+    token: process.env.WOPI_TOKEN || 'dummy_wopi_token',
+    serverUrl: process.env.WOPI_SERVER_URL || '',
+  });
 });
 
 app.use(express.static(join(__dirname, 'dist')));
