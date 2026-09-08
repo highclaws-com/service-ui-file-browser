@@ -81,7 +81,7 @@
             </template>
 
             <div
-              v-if="isStreaming && messageIndex === messages.length - 1 && !messageHasVisibleText(message)"
+              v-if="activeChat.controller && messageIndex === messages.length - 1 && !messageHasVisibleText(message)"
               class="message-bubble streaming-placeholder"
               aria-live="polite"
             >
@@ -112,13 +112,13 @@
           @keydown.enter.exact.prevent="sendMessage"
         />
         <Button
-          :label="isStreaming ? t('chat_stop') : t('chat_send')"
-          :icon="isStreaming ? 'pi pi-stop-circle' : 'pi pi-send'"
-          :severity="isStreaming ? 'danger' : 'primary'"
-          :type="isStreaming ? 'button' : 'submit'"
-          :disabled="!isWarm || (isIdle && !input.trim())"
-          :loading="!isWarm"
-          @click="isStreaming && stopResponse()"
+          :label="activeChat.controller ? t('chat_stop') : t('chat_send')"
+          :icon="activeChat.controller ? 'pi pi-stop-circle' : 'pi pi-send'"
+          :severity="activeChat.controller ? 'danger' : 'primary'"
+          :type="activeChat.controller ? 'button' : 'submit'"
+          :disabled="!activeChat.controller && (!isIdle || !input.trim())"
+          :loading="!isWarm || activeChat.loading"
+          @click="activeChat.controller && stopResponse()"
         />
       </form>
     </section>
@@ -127,7 +127,7 @@
 
 <script setup>
 import { createParser } from 'eventsource-parser'
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -157,8 +157,10 @@ const loadChatMsgRendererOnce = () => {
   return chatMsgRendererPromise
 }
 const isWarm = ref(false)
-const isStreaming = ref(false)
-const isIdle = computed(() => isWarm.value && !isStreaming.value)
+const isIdle = computed(() => {
+  return isWarm.value && !activeChat.value.controller && !activeChat.value.loading
+    && activeChat.value.loaded
+})
 
 const warmupChatMsgRendererOnce = () => {
   chatMsgRendererWarmupPromise ||= Promise.all([
@@ -207,15 +209,32 @@ watch(() => i18next?.language, (lang) => {
 }, { immediate: true })
 
 const visible = ref(false)
-const input = ref('')
-const error = ref('')
-const messages = ref([])
+const createChat = (sessionId = null) => reactive({
+  sessionId,
+  conversationId: sessionId,
+  messages: [],
+  input: '',
+  error: '',
+  controller: null,
+  loading: false,
+  loaded: !sessionId
+})
+// Retain each visited chat's transcript and request for this drawer's lifetime.
+const chats = new Map()
+const activeChat = ref(createChat())
+const input = computed({
+  get: () => activeChat.value.input,
+  set: (value) => { activeChat.value.input = value }
+})
+const error = computed({
+  get: () => activeChat.value.error,
+  set: (value) => { activeChat.value.error = value }
+})
+const messages = computed(() => activeChat.value.messages)
 const scrollArea = ref(null)
 const sessions = ref([])
-const activeSessionId = ref(null)
+const activeSessionId = computed(() => activeChat.value.sessionId)
 const sessionMenu = ref(null)
-let currentConversationId = null
-let abortController = null
 let nextId = 0
 
 watch(visible, (isVisible) => {
@@ -326,16 +345,16 @@ const snapToBottom = async () => {
   if (el) el.scrollTop = el.scrollHeight
 }
 
-const addMessage = (role, parts) => {
-  const shouldSnap = isNearBottom()
+const addMessage = (chat, role, parts) => {
+  const shouldSnap = chat === activeChat.value && isNearBottom()
   const message = {
     id: uid('message'),
     role,
     parts: parts.map((part) => ({ id: uid(part.type), ...part }))
   }
-  messages.value.push(message)
+  chat.messages.push(message)
   if (shouldSnap) snapToBottom()
-  return messages.value[messages.value.length - 1]
+  return chat.messages[chat.messages.length - 1]
 }
 
 const upsertToolPart = (message, callId, patch) => {
@@ -407,7 +426,7 @@ const handleOutputItem = (eventType, data, assistantMessage) => {
   }
 }
 
-const handleResponsesEvent = (eventType, rawData, assistantMessage) => {
+const handleResponsesEvent = (eventType, rawData, assistantMessage, chat) => {
   const data = safeJsonParse(rawData)
   if (!data) return
 
@@ -423,14 +442,14 @@ const handleResponsesEvent = (eventType, rawData, assistantMessage) => {
 
   if (eventType === 'response.failed') {
     console.error('AI response failed:', data.error || data)
-    error.value = t('chat_response_failed')
+    chat.error = t('chat_response_failed')
   }
 }
 
-const readResponsesStream = async (body, assistantMessage) => {
+const readResponsesStream = async (body, assistantMessage, chat) => {
   const decoder = new TextDecoder()
   const parser = createParser({
-    onEvent: (event) => handleResponsesEvent(event.event, event.data, assistantMessage)
+    onEvent: (event) => handleResponsesEvent(event.event, event.data, assistantMessage, chat)
   })
   const reader = body.getReader()
 
@@ -461,11 +480,16 @@ const fetchSessions = async () => {
 }
 
 const loadSession = async (sessionId) => {
-  if (activeSessionId.value === sessionId) return
-  activeSessionId.value = sessionId
-  currentConversationId = sessionId
-  messages.value = []
-  error.value = ''
+  let chat = chats.get(sessionId)
+  if (!chat) {
+    chat = createChat(sessionId)
+    chats.set(sessionId, chat)
+  }
+  activeChat.value = chat
+  snapToBottom()
+  if (chat.loaded || chat.loading) return
+  chat.loading = true
+  chat.error = ''
 
   try {
     const res = await fetch(`${props.apiBase}/api/sessions/${sessionId}/messages`, {
@@ -479,7 +503,7 @@ const loadSession = async (sessionId) => {
     for (const msg of data.data || []) {
       if (msg.role === 'user') {
         const text = typeof msg.content === 'string' ? msg.content : ''
-        if (text) addMessage('user', [{ type: 'text', text }])
+        if (text) addMessage(chat, 'user', [{ type: 'text', text }])
         currentAssistantMessage = null
       } else if (msg.role === 'assistant') {
         const parts = []
@@ -497,7 +521,7 @@ const loadSession = async (sessionId) => {
             })
           }
         }
-        currentAssistantMessage = addMessage('assistant', parts)
+        currentAssistantMessage = addMessage(chat, 'assistant', parts)
       } else if (msg.role === 'tool' && currentAssistantMessage) {
         upsertToolPart(currentAssistantMessage, msg.tool_call_id, {
           status: 'completed',
@@ -505,21 +529,22 @@ const loadSession = async (sessionId) => {
         })
       }
     }
+    chat.loaded = true
   } catch (e) {
     console.error('Failed to load chat session:', e)
-    error.value = t('chat_session_load_failed')
+    chat.messages = []
+    chat.error = t('chat_session_load_failed')
+  } finally {
+    chat.loading = false
   }
 }
 
 const newChat = () => {
-  activeSessionId.value = null
-  currentConversationId = null
-  messages.value = []
-  error.value = ''
+  activeChat.value = createChat()
 }
 
 const stopResponse = () => {
-  abortController?.abort()
+  activeChat.value.controller?.abort()
 }
 
 const handleExternalSendMessage = async (event) => {
@@ -542,30 +567,32 @@ const sendMessage = async () => {
   const text = input.value.trim()
   if (!text || !isIdle.value) return
 
-  addMessage('user', [{ type: 'text', text }])
-  const assistantMessage = addMessage('assistant', [])
+  const chat = activeChat.value
+  addMessage(chat, 'user', [{ type: 'text', text }])
+  const assistantMessage = addMessage(chat, 'assistant', [])
 
   input.value = ''
   error.value = ''
-  isStreaming.value = true
-  abortController = new AbortController()
+  const controller = new AbortController()
+  chat.controller = controller
 
   try {
-    if (!currentConversationId) {
-      currentConversationId = uid('conv')
+    if (!chat.conversationId) {
+      chat.conversationId = uid('conv')
     }
+    chats.set(chat.sessionId || chat.conversationId, chat)
 
     const body = {
       model: props.model,
       stream: true,
       store: true,
       input: [{ role: 'user', content: text }],
-      conversation: currentConversationId
+      conversation: chat.conversationId
     }
 
     const response = await fetch(`${props.apiBase}/v1/responses`, {
       method: 'POST',
-      signal: abortController.signal,
+      signal: controller.signal,
       headers: {
         Accept: 'text/event-stream',
         'Content-Type': 'application/json',
@@ -579,23 +606,25 @@ const sendMessage = async () => {
     }
 
     const sessionId = response.headers.get('X-Hermes-Session-Id')
-    if (sessionId && !activeSessionId.value) {
-      activeSessionId.value = sessionId
+    if (sessionId) {
+      chats.delete(chat.sessionId || chat.conversationId)
+      chat.sessionId = sessionId
+      chats.set(sessionId, chat)
     }
 
-    await readResponsesStream(response.body, assistantMessage)
-    await fetchSessions()
+    void fetchSessions()
+    await readResponsesStream(response.body, assistantMessage, chat)
   } catch (requestError) {
     if (requestError.name !== 'AbortError') {
       console.error('AI request failed:', requestError)
-      error.value = t('chat_response_failed')
+      chat.error = t('chat_response_failed')
     }
   } finally {
     if (assistantMessage.parts.length === 0) {
-      messages.value = messages.value.filter((message) => message.id !== assistantMessage.id)
+      chat.messages = chat.messages.filter((message) => message.id !== assistantMessage.id)
     }
-    isStreaming.value = false
-    abortController = null
+    chat.controller = null
+    void fetchSessions()
   }
 }
 
@@ -617,6 +646,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   document.removeEventListener('chat-send-message', handleExternalSendMessage)
+  for (const chat of chats.values()) chat.controller?.abort()
 })
 </script>
 
