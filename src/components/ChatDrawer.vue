@@ -41,14 +41,14 @@
     </template>
 
     <section class="ai-session-panel" :aria-label="t('sessions_title')">
-      <div ref="scrollArea" class="message-list" :class="{ 'message-list-empty': messages.length === 0 }">
+      <div ref="scrollArea" class="message-list" :class="{ 'message-list-empty': activeChat.messages.length === 0 }">
         <img
-          v-if="messages.length === 0"
+          v-if="activeChat.messages.length === 0"
           :src="sessionPlaceholder"
           :alt="t('sessions_title')"
           class="chat-placeholder-image"
         />
-        <article v-for="(message, messageIndex) in messages" :key="message.id" class="message" :class="`message-${message.role}`">
+        <article v-for="(message, messageIndex) in activeChat.messages" :key="message.id" class="message" :class="`message-${message.role}`">
           <Avatar
             v-if="message.role !== 'user'"
             icon="pi pi-microchip-ai"
@@ -81,7 +81,7 @@
             </template>
 
             <div
-              v-if="activeChat.controller && messageIndex === messages.length - 1 && !messageHasVisibleText(message)"
+              v-if="isStreaming && messageIndex === activeChat.messages.length - 1 && !messageHasVisibleText(message)"
               class="message-bubble streaming-placeholder"
               aria-live="polite"
             >
@@ -96,14 +96,14 @@
           />
         </article>
 
-        <Message v-if="error" severity="error" icon="pi pi-exclamation-triangle" closable @close="error = ''">
-          <span class="error-text">{{ error }}</span>
+        <Message v-if="activeChat.error" severity="error" icon="pi pi-exclamation-triangle" closable @close="activeChat.error = ''">
+          <span class="error-text">{{ activeChat.error }}</span>
         </Message>
       </div>
 
       <form class="composer" @submit.prevent="sendMessage">
         <Textarea
-          v-model="input"
+          v-model="activeChat.input"
           fluid
           autoResize
           rows="1"
@@ -112,13 +112,13 @@
           @keydown.enter.exact.prevent="sendMessage"
         />
         <Button
-          :label="activeChat.controller ? t('chat_stop') : t('chat_send')"
-          :icon="activeChat.controller ? 'pi pi-stop-circle' : 'pi pi-send'"
-          :severity="activeChat.controller ? 'danger' : 'primary'"
-          :type="activeChat.controller ? 'button' : 'submit'"
-          :disabled="!activeChat.controller && (!isIdle || !input.trim())"
+          :label="isStreaming ? t('chat_stop') : t('chat_send')"
+          :icon="isStreaming ? 'pi pi-stop-circle' : 'pi pi-send'"
+          :severity="isStreaming ? 'danger' : 'primary'"
+          :type="isStreaming ? 'button' : 'submit'"
+          :disabled="!isStreaming && (!isIdle || !activeChat.input.trim())"
           :loading="!isWarm || activeChat.loading"
-          @click="activeChat.controller && stopResponse()"
+          @click="activeChat.controller?.abort()"
         />
       </form>
     </section>
@@ -157,8 +157,9 @@ const loadChatMsgRendererOnce = () => {
   return chatMsgRendererPromise
 }
 const isWarm = ref(false)
+const isStreaming = computed(() => Boolean(activeChat.value.controller))
 const isIdle = computed(() => {
-  return isWarm.value && !activeChat.value.controller && !activeChat.value.loading
+  return isWarm.value && !isStreaming.value && !activeChat.value.loading
     && activeChat.value.loaded
 })
 
@@ -220,20 +221,10 @@ const createChat = (sessionId = null) => reactive({
   loaded: !sessionId
 })
 // Retain each visited chat's transcript and request for this drawer's lifetime.
-const chats = new Map()
+const chats = reactive(new Map())
 const activeChat = ref(createChat())
-const input = computed({
-  get: () => activeChat.value.input,
-  set: (value) => { activeChat.value.input = value }
-})
-const error = computed({
-  get: () => activeChat.value.error,
-  set: (value) => { activeChat.value.error = value }
-})
-const messages = computed(() => activeChat.value.messages)
 const scrollArea = ref(null)
 const sessions = ref([])
-const activeSessionId = computed(() => activeChat.value.sessionId)
 const sessionMenu = ref(null)
 let nextId = 0
 
@@ -245,7 +236,7 @@ watch(visible, (isVisible) => {
 const recentSessions = computed(() => sessions.value.slice(0, 5))
 
 const currentSessionTitle = computed(() => {
-  const activeSession = sessions.value.find((session) => session.id === activeSessionId.value)
+  const activeSession = sessions.value.find((session) => session.id === activeChat.value.sessionId)
   return activeSession?.preview || activeSession?.title || t('chat_new')
 })
 
@@ -256,7 +247,7 @@ const truncateSessionTitle = (session) => {
 
 const sessionMenuItems = computed(() => {
   const items = [
-    { label: t('chat_new'), icon: 'pi pi-plus', command: newChat }
+    { label: t('chat_new'), icon: 'pi pi-plus', command: () => { activeChat.value = createChat() } }
   ]
 
   if (recentSessions.value.length) {
@@ -264,7 +255,9 @@ const sessionMenuItems = computed(() => {
     items.push(...recentSessions.value.map((session) => ({
       label: truncateSessionTitle(session),
       timeLabel: session.last_active ? dayjs.unix(session.last_active).fromNow() : '',
-      icon: session.id === activeSessionId.value ? 'pi pi-circle-fill active-session-dot' : 'pi pi-history',
+      icon: chats.get(session.id)?.controller
+        ? 'pi pi-circle-fill streaming-session-dot'
+        : 'pi pi-history',
       command: () => loadSession(session.id)
     })))
   } else {
@@ -345,15 +338,20 @@ const snapToBottom = async () => {
   if (el) el.scrollTop = el.scrollHeight
 }
 
+// Scroll to the newest message only when it belongs to the chat being viewed.
+const autoSnap = (chat) => {
+  if (chat !== activeChat.value || !isNearBottom()) return
+  snapToBottom()
+}
+
 const addMessage = (chat, role, parts) => {
-  const shouldSnap = chat === activeChat.value && isNearBottom()
   const message = {
     id: uid('message'),
     role,
     parts: parts.map((part) => ({ id: uid(part.type), ...part }))
   }
   chat.messages.push(message)
-  if (shouldSnap) snapToBottom()
+  autoSnap(chat)
   return chat.messages[chat.messages.length - 1]
 }
 
@@ -367,46 +365,40 @@ const upsertToolPart = (message, callId, patch) => {
   Object.assign(part, patch)
 }
 
-const appendTextDelta = (message, data) => {
-  const shouldSnap = isNearBottom()
+const appendTextDelta = (chat, message, data) => {
   const lastPart = message.parts[message.parts.length - 1]
   if (lastPart?.type === 'text') {
     lastPart.text += data.delta
-    if (shouldSnap) snapToBottom()
-    return
+  } else {
+    message.parts.push({
+      id: uid('text'),
+      type: 'text',
+      text: data.delta
+    })
   }
-
-  message.parts.push({
-    id: uid('text'),
-    type: 'text',
-    text: data.delta
-  })
-  if (shouldSnap) snapToBottom()
+  autoSnap(chat)
 }
 
-const upsertStreamOutputPart = (message, data, patch) => {
-  const shouldSnap = isNearBottom()
+const upsertStreamOutputPart = (chat, message, patch) => {
   const part = message.parts.find((entry) => entry.type === 'tool' && entry.callId === patch.callId)
   if (part) {
     Object.assign(part, patch)
-    if (shouldSnap) snapToBottom()
-    return
+  } else {
+    message.parts.push({
+      id: uid('tool'),
+      type: 'tool',
+      ...patch
+    })
   }
-
-  message.parts.push({
-    id: uid('tool'),
-    type: 'tool',
-    ...patch
-  })
-  if (shouldSnap) snapToBottom()
+  autoSnap(chat)
 }
 
-const handleOutputItem = (eventType, data, assistantMessage) => {
+const handleOutputItem = (eventType, data, assistantMessage, chat) => {
   const item = data.item
   if (!item || item.type === 'message') return
 
   if (item.type === 'function_call') {
-    upsertStreamOutputPart(assistantMessage, data, {
+    upsertStreamOutputPart(chat, assistantMessage, {
       callId: item.call_id || item.id,
       name: item.name,
       status: item.status === 'completed' ? 'completed' : 'running',
@@ -415,7 +407,7 @@ const handleOutputItem = (eventType, data, assistantMessage) => {
   }
 
   if (item.type === 'function_call_output') {
-    upsertStreamOutputPart(assistantMessage, data, {
+    upsertStreamOutputPart(chat, assistantMessage, {
       callId: item.call_id || item.id,
       status: item.status === 'failed' ? 'failed' : 'completed',
       output: parseToolOutput(item.output)
@@ -431,12 +423,12 @@ const handleResponsesEvent = (eventType, rawData, assistantMessage, chat) => {
   if (!data) return
 
   if (eventType === 'response.output_text.delta' && data.delta) {
-    appendTextDelta(assistantMessage, data)
+    appendTextDelta(chat, assistantMessage, data)
     return
   }
 
   if (eventType === 'response.output_item.added' || eventType === 'response.output_item.done') {
-    handleOutputItem(eventType, data, assistantMessage)
+    handleOutputItem(eventType, data, assistantMessage, chat)
     return
   }
 
@@ -539,40 +531,33 @@ const loadSession = async (sessionId) => {
   }
 }
 
-const newChat = () => {
-  activeChat.value = createChat()
-}
-
-const stopResponse = () => {
-  activeChat.value.controller?.abort()
-}
-
 const handleExternalSendMessage = async (event) => {
   const message = String(event.detail?.message || '').trim()
   visible.value = true
 
   if (!message) {
-    error.value = t('chat_empty_message')
+    activeChat.value.error = t('chat_empty_message')
     return
   }
 
   await warmupChatMsgRendererOnce()
 
-  newChat()
-  input.value = message
+  const chat = createChat()
+  chat.input = message
+  activeChat.value = chat
   await sendMessage()
 }
 
 const sendMessage = async () => {
-  const text = input.value.trim()
+  const chat = activeChat.value
+  const text = chat.input.trim()
   if (!text || !isIdle.value) return
 
-  const chat = activeChat.value
   addMessage(chat, 'user', [{ type: 'text', text }])
   const assistantMessage = addMessage(chat, 'assistant', [])
 
-  input.value = ''
-  error.value = ''
+  chat.input = ''
+  chat.error = ''
   const controller = new AbortController()
   chat.controller = controller
 
@@ -612,7 +597,6 @@ const sendMessage = async () => {
       chats.set(sessionId, chat)
     }
 
-    void fetchSessions()
     await readResponsesStream(response.body, assistantMessage, chat)
   } catch (requestError) {
     if (requestError.name !== 'AbortError') {
@@ -711,7 +695,7 @@ onUnmounted(() => {
   font-size: 0.75rem;
 }
 
-:global(#chat_session_menu .active-session-dot) {
+:global(#chat_session_menu .streaming-session-dot) {
   color: var(--p-green-500);
   font-size: 0.625rem;
 }
