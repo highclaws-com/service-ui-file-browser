@@ -81,7 +81,9 @@
             </template>
 
             <div
-              v-if="isStreaming && messageIndex === activeChat.messages.length - 1 && !messageHasVisibleText(message)"
+              v-if="isActiveChatStreaming
+                && messageIndex === activeChat.messages.length - 1
+                && !messageHasVisibleText(message)"
               class="message-bubble streaming-placeholder"
               aria-live="polite"
             >
@@ -107,17 +109,17 @@
           fluid
           autoResize
           rows="1"
-          :disabled="!isIdle"
+          :disabled="!isActiveChatReady"
           :placeholder="t('chat_placeholder')"
           @keydown.enter.exact.prevent="sendMessage"
         />
         <Button
-          :label="isStreaming ? t('chat_stop') : t('chat_send')"
-          :icon="isStreaming ? 'pi pi-stop-circle' : 'pi pi-send'"
-          :severity="isStreaming ? 'danger' : 'primary'"
-          :type="isStreaming ? 'button' : 'submit'"
-          :disabled="!isStreaming && (!isIdle || !activeChat.input.trim())"
-          :loading="!isWarm || activeChat.loading"
+          :label="isActiveChatStreaming ? t('chat_stop') : t('chat_send')"
+          :icon="isActiveChatStreaming ? 'pi pi-stop-circle' : 'pi pi-send'"
+          :severity="isActiveChatStreaming ? 'danger' : 'primary'"
+          :type="isActiveChatStreaming ? 'button' : 'submit'"
+          :disabled="!isActiveChatStreaming && (!isActiveChatReady || !activeChat.input.trim())"
+          :loading="!isRendererReady || activeChat.loading"
           @click="activeChat.controller?.abort()"
         />
       </form>
@@ -156,10 +158,12 @@ const loadChatMsgRendererOnce = () => {
   chatMsgRendererPromise ||= import('./ChatMsgRenderer.vue')
   return chatMsgRendererPromise
 }
-const isWarm = ref(false)
-const isStreaming = computed(() => Boolean(activeChat.value.controller))
-const isIdle = computed(() => {
-  return isWarm.value && !isStreaming.value && !activeChat.value.loading
+const isRendererReady = ref(false)
+const isActiveChatStreaming = computed(() => Boolean(activeChat.value.controller))
+const isActiveChatReady = computed(() => {
+  return isRendererReady.value
+    && !isActiveChatStreaming.value
+    && !activeChat.value.loading
     && activeChat.value.loaded
 })
 
@@ -172,7 +176,7 @@ const warmupChatMsgRendererOnce = () => {
       })
     })
   ]).finally(() => {
-    isWarm.value = true
+    isRendererReady.value = true
   })
   return chatMsgRendererWarmupPromise
 }
@@ -551,7 +555,7 @@ const handleExternalSendMessage = async (event) => {
 const sendMessage = async () => {
   const chat = activeChat.value
   const text = chat.input.trim()
-  if (!text || !isIdle.value) return
+  if (!text || !isActiveChatReady.value) return
 
   addMessage(chat, 'user', [{ type: 'text', text }])
   const assistantMessage = addMessage(chat, 'assistant', [])
