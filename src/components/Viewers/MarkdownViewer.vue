@@ -205,6 +205,14 @@ const handleKeyDown = (e) => {
   padding-left: 2em;
 }
 
+.markdown-body :deep(ul) {
+  list-style: disc;
+}
+
+.markdown-body :deep(ol) {
+  list-style: decimal;
+}
+
 .markdown-body :deep(blockquote) {
   padding: 0 1em;
   color: #6a737d;
