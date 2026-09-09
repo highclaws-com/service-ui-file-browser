@@ -196,6 +196,18 @@ const handleKeyDown = (e) => {
 .markdown-body :deep(h2) { font-size: 1.5em; }
 .markdown-body :deep(h3) { font-size: 1.25em; margin-top: 24px; margin-bottom: 16px; font-weight: 600; }
 
+.markdown-body :deep(h4),
+.markdown-body :deep(h5),
+.markdown-body :deep(h6) {
+  margin-top: 24px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.markdown-body :deep(hr) {
+  margin: 16px 0;
+}
+
 .markdown-body :deep(p), .markdown-body :deep(ul), .markdown-body :deep(ol), .markdown-body :deep(blockquote) {
   margin-top: 0;
   margin-bottom: 16px;
@@ -244,6 +256,7 @@ const handleKeyDown = (e) => {
 }
 
 .markdown-body :deep(img) {
+  display: inline;
   max-width: 100%;
 }
 

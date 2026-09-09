@@ -39,6 +39,10 @@ watch(() => props.source, renderSource, { immediate: true });
   margin-bottom: 0;
 }
 
+.chat-msg-renderer :deep(hr) {
+  margin: 0.5rem 0;
+}
+
 .chat-msg-renderer :deep(ul),
 .chat-msg-renderer :deep(ol) {
   padding-left: 1.25rem;
@@ -120,6 +124,7 @@ watch(() => props.source, renderSource, { immediate: true });
 }
 
 .chat-msg-renderer :deep(img) {
+  display: inline;
   max-width: 100%;
   height: auto;
 }
