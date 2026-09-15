@@ -982,7 +982,7 @@ const downloadFile = (item) => {
   window.open(`${API_BASE.value}/file/content?path=${encodeURIComponent(item.path)}`, '_blank')
 }
 
-const locateFile = async (path, mode = 'highlight', sortParams = {}) => {
+const locateFile = async (path, mode = 'highlight', sortParams = {}, signal) => {
   if (isLayoutDebug) {
     files.value = mockFiles.slice(0, 5)
     pagination.value = { page: 1, limit: 5, totalItems: mockFiles.length, totalPages: Math.ceil(mockFiles.length / 5) }
@@ -997,12 +997,14 @@ const locateFile = async (path, mode = 'highlight', sortParams = {}) => {
   }
 
   const { data } = await axios.get(`${API_BASE.value}/locate`, {
+    signal,
     params: {
       path: decodeURIComponent(path),
       sortBy: sortParams.sortBy || sortBy.value,
       sortOrder: sortParams.sortOrder || sortOrder.value,
     },
   })
+  if (signal?.aborted) return
   currentDir.value = data.dir || '/'
   files.value = data.items || []
   pagination.value = data.pagination || pagination.value
@@ -1132,14 +1134,23 @@ const formatTagDisplay = (rawTag) => {
   return { text, colorClass }
 }
 
-watch(() => ({ path: route.path, query: { ...route.query } }), () => {
+watch(() => ({ path: route.path, query: { ...route.query } }), (_, __, onCleanup) => {
   if (isLayoutDebug) return // In layout debug, we bypass router interference
+
+  // `/folder/item` -> `/folder/item/`: cancel the old highlight lookup before opening the directory.
+  const controller = new AbortController()
+  onCleanup(() => controller.abort())
 
   const path = route.path || '/'
   sortBy.value = route.query.sortBy || 'name'
   sortOrder.value = route.query.sortOrder || 'asc'
-  locateFile(path, route.query.mode, { sortBy: sortBy.value, sortOrder: sortOrder.value }).catch(() => {
-    openDirectory('/')
+  locateFile(
+    path,
+    route.query.mode,
+    { sortBy: sortBy.value, sortOrder: sortOrder.value },
+    controller.signal
+  ).catch(() => {
+    if (!controller.signal.aborted) openDirectory('/')
   })
 }, { immediate: true })
 
