@@ -355,6 +355,7 @@ const MAX_UPLOAD_BYTES = Number(import.meta.env.VITE_MAX_UPLOAD_MB) * 1024 * 102
 const AGENT_WORKTREES_ROOT = '/worktrees'
 const MAX_PATH_TAGS = 3
 const MAX_PATH_TAG_CHARS = 12
+const MAX_UI_UPLOAD_BATCH = 10
 
 const mockDir = '/worktrees/tree1/project'
 
@@ -661,9 +662,9 @@ const processUploadQueue = async () => {
 const uploadFile = ({ files: selected }) => {
   const filesToUpload = Array.from(selected || [])
   if (!filesToUpload.length) return
-  if (filesToUpload.length > 5) {
+  if (filesToUpload.length > MAX_UI_UPLOAD_BATCH) {
     toast.add({ severity: 'warn', summary: t('upload'), detail: t('max_upload_files'), life: 3500 })
-    filesToUpload.splice(5)
+    filesToUpload.splice(MAX_UI_UPLOAD_BATCH)
   }
 
   const uploadItems = filesToUpload.map((file) => {
