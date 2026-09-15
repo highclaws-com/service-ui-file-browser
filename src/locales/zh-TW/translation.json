@@ -39,7 +39,7 @@
   "remove": "移除",
   "upload_cancelled": "已取消上傳",
   "upload_failed": "上傳失敗，請稍後再試。",
-  "max_upload_files": "只會上傳前 5 個檔案。",
+  "max_upload_files": "只會上傳前 {{limit}} 個檔案。",
   "upload_file_too_large": "{{name}} 超過 {{limit}}。",
   "search_placeholder": "搜尋本機檔案",
   "currently_indexing": "正在建立索引",

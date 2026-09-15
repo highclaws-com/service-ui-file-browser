@@ -739,7 +739,12 @@ const uploadFile = ({ files: selected }) => {
   const filesToUpload = Array.from(selected || [])
   if (!filesToUpload.length) return
   if (filesToUpload.length > MAX_UI_UPLOAD_BATCH) {
-    toast.add({ severity: 'warn', summary: t('upload'), detail: t('max_upload_files'), life: 3500 })
+    toast.add({
+      severity: 'warn',
+      summary: t('upload'),
+      detail: t('max_upload_files', { limit: MAX_UI_UPLOAD_BATCH }),
+      life: 3500,
+    })
     filesToUpload.splice(MAX_UI_UPLOAD_BATCH)
   }
 

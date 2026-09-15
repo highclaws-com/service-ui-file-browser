@@ -39,7 +39,7 @@
   "remove": "Quitar",
   "upload_cancelled": "Subida cancelada",
   "upload_failed": "La subida falló. Inténtelo de nuevo más tarde.",
-  "max_upload_files": "Solo se subirán los primeros 5 archivos.",
+  "max_upload_files": "Solo se subirán los primeros {{limit}} archivos.",
   "upload_file_too_large": "{{name}} es mayor que {{limit}}.",
   "search_placeholder": "Buscar archivos locales",
   "currently_indexing": "Indexando",

@@ -39,7 +39,7 @@
   "remove": "Entfernen",
   "upload_cancelled": "Upload abgebrochen",
   "upload_failed": "Upload fehlgeschlagen. Bitte versuchen Sie es später erneut.",
-  "max_upload_files": "Nur die ersten 5 Dateien werden hochgeladen.",
+  "max_upload_files": "Nur die ersten {{limit}} Dateien werden hochgeladen.",
   "upload_file_too_large": "{{name}} ist größer als {{limit}}.",
   "search_placeholder": "Lokale Dateien durchsuchen",
   "currently_indexing": "Wird derzeit indiziert",

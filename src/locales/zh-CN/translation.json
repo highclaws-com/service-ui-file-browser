@@ -39,7 +39,7 @@
   "remove": "移除",
   "upload_cancelled": "上传已取消",
   "upload_failed": "上传失败，请稍后重试。",
-  "max_upload_files": "只会上传前 5 个文件。",
+  "max_upload_files": "只会上传前 {{limit}} 个文件。",
   "upload_file_too_large": "{{name}} 超过 {{limit}}。",
   "search_placeholder": "搜索本地文件",
   "currently_indexing": "正在索引",

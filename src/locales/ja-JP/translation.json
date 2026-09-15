@@ -39,7 +39,7 @@
   "remove": "削除",
   "upload_cancelled": "アップロードをキャンセルしました",
   "upload_failed": "アップロードに失敗しました。しばらくしてからもう一度お試しください。",
-  "max_upload_files": "最初の 5 ファイルのみアップロードされます。",
+  "max_upload_files": "最初の {{limit}} ファイルのみアップロードされます。",
   "upload_file_too_large": "{{name}} は {{limit}} を超えています。",
   "search_placeholder": "ローカルファイルを検索",
   "currently_indexing": "インデックス中",

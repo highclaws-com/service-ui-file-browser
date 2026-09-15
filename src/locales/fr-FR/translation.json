@@ -39,7 +39,7 @@
   "remove": "Retirer",
   "upload_cancelled": "Importation annulée",
   "upload_failed": "Échec de l'importation. Veuillez réessayer plus tard.",
-  "max_upload_files": "Seuls les 5 premiers fichiers seront importés.",
+  "max_upload_files": "Seuls les {{limit}} premiers fichiers seront importés.",
   "upload_file_too_large": "{{name}} dépasse {{limit}}.",
   "search_placeholder": "Rechercher des fichiers locaux",
   "currently_indexing": "Indexation en cours",

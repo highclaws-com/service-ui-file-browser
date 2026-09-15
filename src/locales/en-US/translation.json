@@ -39,7 +39,7 @@
   "remove": "Remove",
   "upload_cancelled": "Upload cancelled",
   "upload_failed": "Upload failed. Please try again later.",
-  "max_upload_files": "Only the first 5 files will be uploaded.",
+  "max_upload_files": "Only the first {{limit}} files will be uploaded.",
   "upload_file_too_large": "{{name}} is larger than {{limit}}.",
   "search_placeholder": "Search local files",
   "currently_indexing": "Currently indexing",

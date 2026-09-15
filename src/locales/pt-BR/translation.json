@@ -39,7 +39,7 @@
   "remove": "Remover",
   "upload_cancelled": "Envio cancelado",
   "upload_failed": "Falha no envio. Tente novamente mais tarde.",
-  "max_upload_files": "Somente os primeiros 5 arquivos serão enviados.",
+  "max_upload_files": "Somente os primeiros {{limit}} arquivos serão enviados.",
   "upload_file_too_large": "{{name}} é maior que {{limit}}.",
   "search_placeholder": "Pesquisar arquivos locais",
   "currently_indexing": "Indexando",
