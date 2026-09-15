@@ -485,7 +485,11 @@ const breadcrumbItems = computed(() => {
     ...parts.map((part, index) => ({
       label: part,
       command: () => openDirectory('/' + parts.slice(0, index + 1).join('/')),
-    }))
+    })),
+    // Selecting `notes.txt` adds a non-clickable final segment: `/worktrees/folder/notes.txt`.
+    ...(selectedRealItem.value
+      ? [{ label: selectedRealItem.value.name, disabled: true }]
+      : []),
   ]
 })
 
