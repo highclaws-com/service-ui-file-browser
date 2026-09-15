@@ -2,13 +2,13 @@
   <div
     class="file-browser-view"
     :class="{ 'drag-over': isDragOver }"
-    @click="clearSelection"
+    @click="deselectItem"
     @dragenter.prevent.stop="onBrowserDragEnter"
     @dragover.prevent.stop="onBrowserDragOver"
     @dragleave.prevent.stop="onBrowserDragLeave"
     @drop.prevent.stop="onBrowserDrop"
   >
-    <Toolbar class="file-browser-toolbar">
+    <Toolbar class="file-browser-toolbar" @click.stop>
       <template #start>
         <div class="path-toolbar-start">
           <Breadcrumb :model="breadcrumbItems" class="path-breadcrumb" />
@@ -17,7 +17,7 @@
             text
             rounded
             size="small"
-            @click="copyPath(toAgentPath(currentDir))"
+            @click="copyPath(toAgentPath(selectedRealItem?.path || currentDir))"
             v-tooltip="t('copy_path')"
             class="ml-1 text-surface-400 hover:text-primary-600"
           />
@@ -101,7 +101,7 @@
         :label="t('go_up')"
         icon="pi pi-arrow-up"
         severity="secondary"
-        @click="navigateTo(parentDir)"
+        @click="openDirectory(parentDir)"
       />
     </div>
 
@@ -113,6 +113,7 @@
       class="file-table"
       :emptyMessage="t('empty')"
       :rowClass="rowClass"
+      @click.stop
       @row-click="queueSelectItem($event.data, $event.originalEvent)"
       @row-dblclick="openItemFromDoubleClick($event.data, $event.originalEvent)"
       @sort="onSort"
@@ -190,12 +191,19 @@
       :rows="pagination.limit"
       :totalRecords="pagination.totalItems"
       :first="(pagination.page - 1) * pagination.limit"
+      @click.stop
       @page="onPage"
     />
     </div>
 
     <Dialog v-model:visible="newFolderOpen" modal :header="t('new_folder')" class="small-dialog">
-      <InputText v-model="folderName" class="full-input" :placeholder="t('folder_name')" @keyup.enter="createFolder" />
+      <InputText
+        v-model="folderName"
+        autofocus
+        class="full-input"
+        :placeholder="t('folder_name')"
+        @keyup.enter="createFolder"
+      />
       <template #footer>
         <Button :label="t('cancel')" text @click="newFolderOpen = false" />
         <Button :label="t('create')" @click="createFolder" />
@@ -203,7 +211,13 @@
     </Dialog>
 
     <Dialog v-model:visible="newFileOpen" modal :header="t('new_file')" class="small-dialog">
-      <InputText v-model="fileName" class="full-input" :placeholder="t('file_name')" @keyup.enter="createFile" />
+      <InputText
+        v-model="fileName"
+        autofocus
+        class="full-input"
+        :placeholder="t('file_name')"
+        @keyup.enter="createFile"
+      />
       <template #footer>
         <Button :label="t('cancel')" text @click="newFileOpen = false" />
         <Button :label="t('create')" @click="createFile" />
@@ -437,16 +451,40 @@ const encodePathParts = (path) => {
   return path.split('/').map((part) => encodeURIComponent(part)).join('/')
 }
 
+// The trailing slash distinguishes an open directory from a highlighted item:
+// `/folder/test` highlights `test` inside `/folder/`.
+// `/folder/test/` opens the `test` directory.
+//
+// Directory route normalization examples:
+// `/` -> `/`
+// `/folder` -> `/folder/`
+// `/folder/` -> `/folder/`
+// `/folder/my files` -> `/folder/my%20files/`
+const toOpenDirectoryRoutePath = (path) => {
+  const encodedPath = encodePathParts(path)
+  return encodedPath === '/' ? '/' : `${encodedPath.replace(/\/$/, '')}/`
+}
+
+// Preserves the current query and applies the given query changes.
+// `navigateBrowser('/folder/item', { mode: undefined })` highlights the item and clears mode.
+// `navigateBrowser('/folder/item/', { mode: undefined })` opens the directory and clears mode.
+// `navigateBrowser('/folder/item', { mode: 'preview' })` previews the item.
+// `navigateBrowser(path, query, true)` replaces history instead of pushing it.
+const navigateBrowser = (path, query, replace = false) => {
+  const location = { path, query: { ...route.query, ...query } }
+  return replace ? router.replace(location) : router.push(location)
+}
+
 const breadcrumbItems = computed(() => {
   const parts = currentDir.value.split('/').filter(Boolean)
   return [
     {
       label: AGENT_WORKTREES_ROOT.slice(1),
-      command: () => navigateTo('/'),
+      command: () => openDirectory('/'),
     },
     ...parts.map((part, index) => ({
       label: part,
-      command: () => navigateTo('/' + parts.slice(0, index + 1).join('/')),
+      command: () => openDirectory('/' + parts.slice(0, index + 1).join('/')),
     }))
   ]
 })
@@ -483,9 +521,10 @@ const hasPrev = computed(() => selectedIndex.value > 0 || pagination.value.page 
 const recentUploads = computed(() => uploadQueue.value.slice(-10))
 const isEmptyFolder = computed(() => files.value.length === 0)
 
-const navigateTo = (dir) => {
-  clearSelection()
-  router.push({ path: encodePathParts(dir), query: route.query })
+// `openDirectory('/folder')` clears the selected `item` and navigates `/folder/item` -> `/folder/`.
+const openDirectory = (dir) => {
+  selectedItem.value = null
+  navigateBrowser(toOpenDirectoryRoutePath(dir), { mode: undefined })
 }
 
 const baseName = (filePath) => filePath.split('/').filter(Boolean).at(-1) || ''
@@ -513,22 +552,30 @@ const errCode2Msg = (err) => {
   return err.response?.data?.error || err.message
 }
 
-const clearSelection = () => {
-  selectedItem.value = null
+// A real selection has a route, so clearing it changes `/folder/item` -> `/folder/`.
+// If the URL is already `/folder/`, clearing selection only resets local state.
+const deselectItem = () => {
+  if (selectedRealItem.value) {
+    openDirectory(currentDir.value)
+  } else {
+    selectedItem.value = null
+  }
 }
 
-const isCoarsePointer = () => window.matchMedia?.('(pointer: coarse)').matches
-
 const selectItem = (item) => {
+  // Clicking the selected `/folder/item` again opens the item.
   if (selectedItem.value && selectedItem.value.path === item.path) {
-    if (isCoarsePointer()) {
-      openItem(item)
-      return
-    }
-
-    selectedItem.value = null
+    openItem(item)
+  // Clicking `..` highlights the row locally; its `/folder` path refers to the parent itself.
+  } else if (item.isParentDir) {
+    selectedItem.value = item
+  // Clicking `item` in `/folder/` selects it and navigates `/folder/` -> `/folder/item`.
   } else {
     selectedItem.value = item
+    navigateBrowser(
+      encodePathParts(item.path),
+      { mode: undefined }
+    )
   }
 }
 
@@ -596,21 +643,46 @@ const handleRefresh = () => {
   loadFiles()
 }
 
-const openItem = (item) => {
+const openItem = async (item) => {
   if (isLayoutDebug) {
     if (item.isDir) currentDir.value = item.path
     else selectedFile.value = item
     return
   }
 
-  if (item.isDir) navigateTo(item.path)
-  else router.push({ path: encodePathParts(item.path), query: { ...route.query, mode: 'preview' } })
+  if (item.isParentDir) {
+    openDirectory(item.path)
+  } else {
+    const itemPath = encodePathParts(item.path)
+    selectedItem.value = item
+
+    // `/folder/` -> `/folder/item`; `/folder/item` already has the highlight route.
+    if (route.path !== itemPath) {
+      await navigateBrowser(
+        itemPath,
+        { mode: undefined }
+      )
+    }
+
+    // Directories open through a trailing-slash route; files open through preview mode.
+    if (item.isDir) {
+      await navigateBrowser(
+        toOpenDirectoryRoutePath(item.path),
+        { mode: undefined }
+      )
+    } else {
+      await navigateBrowser(
+        itemPath,
+        { mode: 'preview' }
+      )
+    }
+  }
 }
 
 const previewRelative = async (offset) => {
   const next = selectableFiles.value[selectedIndex.value + offset]
   if (next) {
-    router.push({ path: encodePathParts(next.path), query: { ...route.query, mode: 'preview' } })
+    navigateBrowser(encodePathParts(next.path), { mode: 'preview' })
     return
   }
 
@@ -618,7 +690,7 @@ const previewRelative = async (offset) => {
   if (targetPage < 1 || targetPage > pagination.value.totalPages) return
   await loadFiles(targetPage)
   const target = offset > 0 ? selectableFiles.value[0] : selectableFiles.value.at(-1)
-  if (target) router.push({ path: encodePathParts(target.path), query: { ...route.query, mode: 'preview' } })
+  if (target) navigateBrowser(encodePathParts(target.path), { mode: 'preview' })
 }
 
 const processUploadQueue = async () => {
@@ -935,14 +1007,21 @@ const locateFile = async (path, mode = 'highlight', sortParams = {}) => {
   if (mode === 'preview' && data.file) selectedFile.value = data.file
   else if (mode === 'download' && data.file) {
     downloadFile(data.file)
-    router.replace({ path: encodePathParts(data.file.path), query: { ...route.query, mode: undefined } })
+    navigateBrowser(
+      encodePathParts(data.file.path),
+      { mode: undefined },
+      true
+    )
   } else selectedFile.value = null
 }
 
 const onSort = (event) => {
   sortBy.value = event.sortField || 'name'
   sortOrder.value = event.sortOrder === -1 ? 'desc' : 'asc'
-  router.push({ path: route.path, query: { ...route.query, sortBy: sortBy.value, sortOrder: sortOrder.value } })
+  navigateBrowser(route.path, {
+    sortBy: sortBy.value,
+    sortOrder: sortOrder.value,
+  })
 }
 
 const toggleSort = (field) => {
@@ -952,7 +1031,10 @@ const toggleSort = (field) => {
     sortBy.value = field
     sortOrder.value = 'asc'
   }
-  router.push({ path: route.path, query: { ...route.query, sortBy: sortBy.value, sortOrder: sortOrder.value } })
+  navigateBrowser(route.path, {
+    sortBy: sortBy.value,
+    sortOrder: sortOrder.value,
+  })
 }
 
 const sortIcon = (field) => {
@@ -1053,7 +1135,7 @@ watch(() => ({ path: route.path, query: { ...route.query } }), () => {
   sortBy.value = route.query.sortBy || 'name'
   sortOrder.value = route.query.sortOrder || 'asc'
   locateFile(path, route.query.mode, { sortBy: sortBy.value, sortOrder: sortOrder.value }).catch(() => {
-    navigateTo('/')
+    openDirectory('/')
   })
 }, { immediate: true })
 
@@ -1062,19 +1144,22 @@ const closeViewer = () => {
   selectedFile.value = null
   if (isLayoutDebug) return
 
-  router.push({ path: encodePathParts(previewPath), query: { ...route.query, mode: undefined } })
+  navigateBrowser(
+    encodePathParts(previewPath),
+    { mode: undefined }
+  )
 }
 
 onMounted(() => {
   if (isLayoutDebug && route.query.mode === 'preview') {
     selectedFile.value = selectableFiles.value[0] || null
   }
-  document.addEventListener('app-background-click', clearSelection)
+  document.addEventListener('app-background-click', deselectItem)
   document.addEventListener('file-browser-refresh', handleRefresh)
 })
 onUnmounted(() => {
   clearTimeout(selectTimer)
-  document.removeEventListener('app-background-click', clearSelection)
+  document.removeEventListener('app-background-click', deselectItem)
   document.removeEventListener('file-browser-refresh', handleRefresh)
 })
 </script>
