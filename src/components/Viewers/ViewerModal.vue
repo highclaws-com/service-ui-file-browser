@@ -45,9 +45,9 @@ const videoPlaybackError = ref('');
 const hasUnsavedChanges = ref(import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true');
 let videoPlaybackRequest = 0;
 
-const confirmUnsavedChangesBeforeEmit = (action) => {
+const confirmUnsavedChanges = (onDiscard) => {
   if (!hasUnsavedChanges.value) {
-    emit(action);
+    onDiscard();
   } else {
     confirm.require({
       message: t('unsaved_changes_message'),
@@ -58,10 +58,14 @@ const confirmUnsavedChangesBeforeEmit = (action) => {
       acceptClass: 'p-button-danger',
       accept: () => {
         hasUnsavedChanges.value = false;
-        emit(action);
+        onDiscard();
       }
     });
   }
+};
+
+const confirmUnsavedChangesBeforeEmit = (action) => {
+  confirmUnsavedChanges(() => emit(action));
 };
 
 const copyPath = async () => {
@@ -138,8 +142,10 @@ const fileUrl = computed(() => {
 const previewFileUrl = computed(() => `${fileUrl.value}&refresh=${previewRevision.value}`);
 
 const refreshPreview = () => {
-  previewRevision.value++;
-  toast.add({ severity: 'secondary', summary: t('refresh'), detail: t('preview_refreshing'), life: 2200 });
+  confirmUnsavedChanges(() => {
+    previewRevision.value++;
+    toast.add({ severity: 'secondary', summary: t('refresh'), detail: t('preview_refreshing'), life: 2200 });
+  });
 };
 
 const loadVideoPlayback = async () => {
