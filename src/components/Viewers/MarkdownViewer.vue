@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue';
+import { ref, onMounted, computed, nextTick, watch } from 'vue';
 import axios from 'axios';
 import { createMarkdownRenderer as createMarkdownMathRenderer } from '../../utils/markdownRenderer';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
@@ -31,13 +31,33 @@ This preview follows the active application theme.
 > Keep the preview readable in both themes.
 
 \`\`\`js
-const status = 'ready';
+const status = 'ready-for-an-intentionally-extreme-horizontal-overflow-preview-that-keeps-going-across-the-markdown-pane-without-any-natural-break-points-so-the-code-block-scrolling-behavior-is-obvious';
 \`\`\`
 
 | Item | Status |
 | --- | --- |
 | Markdown preview | Complete |
 | Theme support | Complete |
+
+\`\`\`mermaid
+flowchart LR
+  Upload[Upload files] --> Validate{Valid input?}
+  Validate -->|No| Reject[Show validation error]
+  Validate -->|Yes| Index[Extract and index content]
+  Index --> Search[Search service]
+  Index --> Preview[File preview]
+  Search --> Results[Ranked search results]
+  Results --> Open[Open selected file]
+  Open --> Preview
+  Preview --> Markdown[Markdown renderer]
+  Preview --> Office[WOPI editor]
+  Preview --> Media[Audio and video players]
+  Markdown --> Math[MathJax formulas]
+  Markdown --> Diagram[Mermaid diagrams]
+  Markdown --> Edit[Monaco editor]
+  Edit --> Save[Save updated content]
+  Save --> Index
+\`\`\`
 
 [Open HighClaws](https://highclaws.com)
 
@@ -84,10 +104,28 @@ const viewModeOptions = computed(() => {
 });
 
 let markdownRenderer;
+let mermaidPromise;
+
+const renderMermaid = async () => {
+  await nextTick();
+  const nodes = document.querySelectorAll('.markdown-preview .mermaid:not([data-processed])');
+  if (!nodes.length) return;
+
+  mermaidPromise ||= import('mermaid').then(({ default: mermaid }) => mermaid);
+  const mermaid = await mermaidPromise;
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: document.documentElement.classList.contains('p-dark') ? 'dark' : 'default',
+    flowchart: { useMaxWidth: false }
+  });
+  await mermaid.run({ nodes });
+};
 
 const initMarkdownRenderer = async () => {
   markdownRenderer = await createMarkdownMathRenderer({
     markdownItOptions: { html: true },
+    mermaid: true,
     imageSrcResolver: (src) => {
       if (src.match(/^(https?:\/\/|\/)/)) return src;
 
@@ -101,6 +139,7 @@ const initMarkdownRenderer = async () => {
 const renderMarkdown = async () => {
   if (viewMode.value === 'source' || !markdownRenderer) return;
   renderedHtml.value = await markdownRenderer.render(code.value);
+  await renderMermaid();
 };
 
 const hasChanges = computed(() => {
@@ -324,6 +363,10 @@ const handleKeyDown = (e) => {
 .markdown-body :deep(pre code) {
   background-color: transparent;
   padding: 0;
+}
+
+.markdown-body :deep(.mermaid) {
+  overflow-x: auto;
 }
 
 .markdown-body :deep(img) {

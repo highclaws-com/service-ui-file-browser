@@ -26,6 +26,7 @@
     "i18next-vue": "^3.0.0",
     "lucide-vue-next": "^0.577.0",
     "markdown-it": "^14.1.1",
+    "mermaid": "11.17.2",
     "primeicons": "^7.0.0",
     "primevue": "^4.5.4",
     "tailwindcss": "^4.2.1",

@@ -25,7 +25,7 @@ const configureMathjaxFontLoader = (font) => {
   };
 };
 
-export const createMarkdownRenderer = async ({ markdownItOptions, imageSrcResolver } = {}) => {
+export const createMarkdownRenderer = async ({ markdownItOptions, imageSrcResolver, mermaid = false } = {}) => {
   const mathjaxInstance = await createMathjaxInstance({
     output: 'svg',
     delimiters: 'all'
@@ -38,6 +38,17 @@ export const createMarkdownRenderer = async ({ markdownItOptions, imageSrcResolv
     typographer: true,
     ...markdownItOptions
   }).use(mathjax, mathjaxInstance);
+
+  if (mermaid) {
+    const defaultFenceRender = md.renderer.rules.fence;
+    md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+      const token = tokens[idx];
+      if (token.info.trim().split(/\s+/)[0] === 'mermaid') {
+        return `<pre class="mermaid">${md.utils.escapeHtml(token.content)}</pre>`;
+      }
+      return defaultFenceRender(tokens, idx, options, env, self);
+    };
+  }
 
   const defaultLinkOpenRender = md.renderer.rules.link_open || function (tokens, idx, options, env, self) {
     return self.renderToken(tokens, idx, options);
