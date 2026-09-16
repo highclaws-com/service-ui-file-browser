@@ -35,6 +35,8 @@ const extMap = {
   'patch': 'diff',
   'md': 'markdown',
   'txt': 'plaintext',
+  'tsv': 'plaintext',
+  'csv': 'plaintext',
   'html': 'html',
   'css': 'css'
 };

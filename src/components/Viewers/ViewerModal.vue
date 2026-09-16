@@ -91,10 +91,10 @@ const extension = computed(() => {
 });
 
 const codeExtensions = new Set([
-  'js', 'ts', 'vue', 'py', 'json', 'txt', 'html', 'css', 'go',
+  'js', 'ts', 'vue', 'py', 'json', 'txt', 'tsv', 'csv', 'html', 'css', 'go',
   'yaml', 'yml', 'ini', 'config', 'cfg', 'toml', 'env',
   'sh', 'bash', 'diff', 'patch',
-  'xml', 'sql', 'dockerfile', 'makefile', 'log', 'csv',
+  'xml', 'sql', 'dockerfile', 'makefile', 'log',
   'rs', 'rb', 'php', 'java', 'c', 'cpp', 'h', 'hpp',
   'swift', 'kt', 'r', 'lua', 'pl', 'ex', 'exs', 'zig', 'nim',
   'conf', 'properties'
