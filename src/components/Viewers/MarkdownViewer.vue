@@ -9,6 +9,39 @@ import Button from 'primevue/button';
 import SelectButton from 'primevue/selectbutton';
 import { useToast } from 'primevue/usetoast';
 
+const layoutDebugContent = `# Project Notes
+
+This preview follows the active application theme.
+
+## Tasks
+
+- Review the file browser
+- Test light and dark modes
+- Verify headings, links, and tables
+- Confirm inline and block code remain readable
+
+## Details
+
+- **Owner:** HighClaws team
+- **Priority:** High
+- **Status:** Ready for review
+
+> Keep the preview readable in both themes.
+
+\`\`\`js
+const status = 'ready';
+\`\`\`
+
+| Item | Status |
+| --- | --- |
+| Markdown preview | Complete |
+| Theme support | Complete |
+
+[Open HighClaws](https://highclaws.com)
+
+Inline math: $E = mc^2$
+`;
+
 const props = defineProps({
   fileUrl: String,
   filePath: String,
@@ -92,8 +125,13 @@ const saveChanges = async () => {
 onMounted(async () => {
   try {
     await initMarkdownRenderer();
-    const res = await axios.get(props.fileUrl, { responseType: 'text' });
-    const textData = typeof res.data === 'string' ? res.data : JSON.stringify(res.data, null, 2);
+    let textData;
+    if (import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true') {
+      textData = layoutDebugContent;
+    } else {
+      const res = await axios.get(props.fileUrl, { responseType: 'text' });
+      textData = typeof res.data === 'string' ? res.data : JSON.stringify(res.data, null, 2);
+    }
     code.value = textData;
     originalCode.value = textData;
     await renderMarkdown();
@@ -158,7 +196,7 @@ const handleKeyDown = (e) => {
     <!-- Preview Mode -->
     <div
       v-if="viewMode === 'preview' && !loading && !error"
-      class="h-full w-full overflow-auto bg-white text-gray-900 p-8 md:p-12"
+      class="markdown-preview h-full w-full overflow-auto p-8 md:p-12"
     >
       <div class="max-w-4xl mx-auto markdown-body" v-html="renderedHtml"></div>
     </div>
@@ -187,8 +225,13 @@ const handleKeyDown = (e) => {
   line-height: 1.6;
 }
 
+.markdown-preview {
+  color: var(--p-text-color);
+  background: var(--p-content-background);
+}
+
 .markdown-body :deep(h1), .markdown-body :deep(h2) {
-  border-bottom: 1px solid #eaecef;
+  border-bottom: 1px solid var(--p-content-border-color);
   padding-bottom: .3em;
   margin-top: 24px;
   margin-bottom: 16px;
@@ -231,15 +274,15 @@ const handleKeyDown = (e) => {
 
 .markdown-body :deep(blockquote) {
   padding: 0 1em;
-  color: #6a737d;
-  border-left: .25em solid #dfe2e5;
+  color: var(--p-text-muted-color);
+  border-left: .25em solid var(--p-content-border-color);
 }
 
 .markdown-body :deep(code) {
   padding: .2em .4em;
   margin: 0;
   font-size: 85%;
-  background-color: rgba(27,31,35,.05);
+  background-color: var(--p-content-hover-background);
   border-radius: 3px;
   font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
 }
@@ -249,7 +292,7 @@ const handleKeyDown = (e) => {
   overflow: auto;
   font-size: 85%;
   line-height: 1.45;
-  background-color: #f6f8fa;
+  background-color: var(--p-content-hover-background);
   border-radius: 3px;
   margin-bottom: 16px;
 }
@@ -269,7 +312,7 @@ const handleKeyDown = (e) => {
 }
 
 .markdown-body :deep(a) {
-  color: #0366d6;
+  color: var(--p-primary-color);
   text-decoration: none;
 }
 
@@ -286,15 +329,15 @@ const handleKeyDown = (e) => {
 
 .markdown-body :deep(table th), .markdown-body :deep(table td) {
   padding: 6px 13px;
-  border: 1px solid #dfe2e5;
+  border: 1px solid var(--p-content-border-color);
 }
 
 .markdown-body :deep(table tr) {
-  background-color: #fff;
-  border-top: 1px solid #c6cbd1;
+  background-color: var(--p-content-background);
+  border-top: 1px solid var(--p-content-border-color);
 }
 
 .markdown-body :deep(table tr:nth-child(2n)) {
-  background-color: #f6f8fa;
+  background-color: var(--p-content-hover-background);
 }
 </style>
