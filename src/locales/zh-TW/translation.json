@@ -107,6 +107,8 @@
   "moved": "已移動",
   "same_destination": "請先選擇其他資料夾",
   "confirm_delete": "要刪除此項目嗎？",
+  "unsaved_changes_message": "目前的變更尚未儲存。要放棄變更並繼續嗎？",
+  "discard_changes": "放棄變更",
   "no_results": "尚無結果",
   "sessions_title": "工作階段",
   "chat_new": "新工作階段",

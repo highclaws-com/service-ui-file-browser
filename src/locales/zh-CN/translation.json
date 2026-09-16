@@ -107,6 +107,8 @@
   "moved": "已移动",
   "same_destination": "请先选择其他文件夹",
   "confirm_delete": "删除此项目？",
+  "unsaved_changes_message": "当前更改尚未保存。是否放弃更改并继续？",
+  "discard_changes": "放弃更改",
   "no_results": "暂无结果",
   "sessions_title": "对话",
   "chat_new": "新对话",

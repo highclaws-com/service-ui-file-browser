@@ -18,6 +18,8 @@ const props = defineProps({
   isTutorialContext: Boolean
 });
 
+const emit = defineEmits(['has-change']);
+
 const { t, i18next } = useTranslation();
 const toast = useToast();
 const code = ref('');
@@ -58,6 +60,8 @@ const renderMarkdown = async () => {
 const hasChanges = computed(() => {
   return code.value !== originalCode.value;
 });
+
+watch(hasChanges, (hasChange) => emit('has-change', hasChange));
 
 const sendPathToNewChat = () => {
   if (!props.filePath) return;

@@ -107,6 +107,8 @@
   "moved": "Déplacé",
   "same_destination": "Choisissez d'abord un autre dossier",
   "confirm_delete": "Supprimer cet élément ?",
+  "unsaved_changes_message": "Vos modifications ne sont pas enregistrées. Les abandonner et continuer ?",
+  "discard_changes": "Abandonner les modifications",
   "no_results": "Aucun résultat",
   "sessions_title": "Sessions",
   "chat_new": "Nouvelle session",

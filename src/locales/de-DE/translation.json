@@ -107,6 +107,8 @@
   "moved": "Verschoben",
   "same_destination": "Wählen Sie zuerst einen anderen Ordner",
   "confirm_delete": "Dieses Element löschen?",
+  "unsaved_changes_message": "Ihre Änderungen wurden nicht gespeichert. Verwerfen und fortfahren?",
+  "discard_changes": "Änderungen verwerfen",
   "no_results": "Noch keine Ergebnisse",
   "sessions_title": "Sitzungen",
   "chat_new": "Neue Sitzung",

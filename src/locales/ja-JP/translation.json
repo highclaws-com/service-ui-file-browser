@@ -107,6 +107,8 @@
   "moved": "移動済み",
   "same_destination": "先に別のフォルダを選択してください",
   "confirm_delete": "この項目を削除しますか？",
+  "unsaved_changes_message": "変更が保存されていません。破棄して続行しますか？",
+  "discard_changes": "変更を破棄",
   "no_results": "結果はありません",
   "sessions_title": "セッション",
   "chat_new": "新しいセッション",

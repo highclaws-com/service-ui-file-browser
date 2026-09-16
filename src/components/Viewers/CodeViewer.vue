@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import axios from 'axios';
 import { useTranslation } from 'i18next-vue';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
@@ -10,6 +10,8 @@ const props = defineProps({
   language: String,
   isReadOnlyContext: Boolean
 });
+
+const emit = defineEmits(['has-change']);
 
 const { t } = useTranslation();
 
@@ -46,6 +48,8 @@ const resolvedLang = extMap[props.language] || 'plaintext';
 const hasChanges = computed(() => {
   return code.value !== originalCode.value;
 });
+
+watch(hasChanges, (hasChange) => emit('has-change', hasChange));
 
 const saveChanges = async () => {
   if (props.isReadOnlyContext || !hasChanges.value || saving.value) return;

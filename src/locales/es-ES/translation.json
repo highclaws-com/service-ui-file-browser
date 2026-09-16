@@ -107,6 +107,8 @@
   "moved": "Movido",
   "same_destination": "Primero elija una carpeta diferente",
   "confirm_delete": "¿Eliminar este elemento?",
+  "unsaved_changes_message": "Los cambios no se han guardado. ¿Descartarlos y continuar?",
+  "discard_changes": "Descartar cambios",
   "no_results": "Aún no hay resultados",
   "sessions_title": "Sesiones",
   "chat_new": "Nueva sesión",

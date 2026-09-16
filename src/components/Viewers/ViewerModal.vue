@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted, computed, watch, defineAsyncComponent } from 'vue';
 import { useTranslation } from 'i18next-vue';
 import { useToast } from 'primevue/usetoast';
+import { useConfirm } from 'primevue/useconfirm';
 import Button from 'primevue/button';
 import Tooltip from 'primevue/tooltip';
 import CodeViewer from './CodeViewer.vue';
@@ -31,6 +32,7 @@ const emit = defineEmits(['close', 'next', 'prev']);
 
 const { t } = useTranslation();
 const toast = useToast();
+const confirm = useConfirm();
 const vTooltip = Tooltip;
 
 const copied = ref(false);
@@ -40,7 +42,27 @@ const videoPlaybackUrl = ref('');
 const videoPlaybackType = ref('');
 const videoPlaybackLoading = ref(false);
 const videoPlaybackError = ref('');
+const hasUnsavedChanges = ref(import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true');
 let videoPlaybackRequest = 0;
+
+const confirmUnsavedChangesBeforeEmit = (action) => {
+  if (!hasUnsavedChanges.value) {
+    emit(action);
+  } else {
+    confirm.require({
+      message: t('unsaved_changes_message'),
+      header: t('close'),
+      icon: 'pi pi-exclamation-triangle',
+      rejectLabel: t('cancel'),
+      acceptLabel: t('discard_changes'),
+      acceptClass: 'p-button-danger',
+      accept: () => {
+        hasUnsavedChanges.value = false;
+        emit(action);
+      }
+    });
+  }
+};
 
 const copyPath = async () => {
   const path = props.toAgentPath(props.file.path);
@@ -65,11 +87,11 @@ const handleKeydown = (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   
   if (e.key === 'ArrowRight' && props.hasNext) {
-    emit('next');
+    confirmUnsavedChangesBeforeEmit('next');
   } else if (e.key === 'ArrowLeft' && props.hasPrev) {
-    emit('prev');
+    confirmUnsavedChangesBeforeEmit('prev');
   } else if (e.key === 'Escape') {
-    emit('close');
+    confirmUnsavedChangesBeforeEmit('close');
   }
 };
 
@@ -163,7 +185,7 @@ const loadVideoPlayback = async () => {
 watch([() => props.file.path, previewRevision], loadVideoPlayback, { immediate: true });
 
 const handleBackdropClick = (event) => {
-  if (event.target.classList.contains('viewer-backdrop')) emit('close');
+  if (event.target.classList.contains('viewer-backdrop')) confirmUnsavedChangesBeforeEmit('close');
 };
 </script>
 
@@ -183,7 +205,7 @@ const handleBackdropClick = (event) => {
               rounded
               severity="secondary"
               :disabled="!hasPrev"
-              @click="emit('prev')"
+              @click="confirmUnsavedChangesBeforeEmit('prev')"
               v-tooltip="t('previous_file')"
               :aria-label="t('previous_file')"
             />
@@ -193,7 +215,7 @@ const handleBackdropClick = (event) => {
               rounded
               severity="secondary"
               :disabled="!hasNext"
-              @click="emit('next')"
+              @click="confirmUnsavedChangesBeforeEmit('next')"
               v-tooltip="t('next_file')"
               :aria-label="t('next_file')"
             />
@@ -250,7 +272,7 @@ const handleBackdropClick = (event) => {
               text
               rounded
               severity="danger"
-              @click="emit('close')"
+              @click="confirmUnsavedChangesBeforeEmit('close')"
               v-tooltip="t('close')"
               :aria-label="t('close')"
             />
@@ -267,6 +289,7 @@ const handleBackdropClick = (event) => {
             :api-base="apiBase"
             :is-read-only-context="isReadOnlyContext"
             :is-tutorial-context="isTutorialContext"
+            @has-change="hasUnsavedChanges = $event"
           />
           <CodeViewer
             v-else-if="isCode"
@@ -274,6 +297,7 @@ const handleBackdropClick = (event) => {
             :file-url="previewFileUrl"
             :language="extension"
             :is-read-only-context="isReadOnlyContext"
+            @has-change="hasUnsavedChanges = $event"
           />
           <PdfViewer v-else-if="isPdf" :key="previewFileUrl" :file-url="previewFileUrl" />
           <template v-else-if="isVideo">
