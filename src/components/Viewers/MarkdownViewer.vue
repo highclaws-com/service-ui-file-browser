@@ -7,6 +7,8 @@ import { FileCode2 } from 'lucide-vue-next';
 import { useTranslation } from 'i18next-vue';
 import Button from 'primevue/button';
 import SelectButton from 'primevue/selectbutton';
+import Splitter from 'primevue/splitter';
+import SplitterPanel from 'primevue/splitterpanel';
 import { useToast } from 'primevue/usetoast';
 
 const layoutDebugContent = `# Project Notes
@@ -61,12 +63,20 @@ const renderedHtml = ref('');
 const loading = ref(true);
 const saving = ref(false);
 const error = ref('');
-const viewMode = ref('preview'); // 'preview' or 'source'
+const viewMode = ref('preview'); // 'preview', 'source', or 'split'
+const editorOptions = computed(() => ({
+  readOnly: props.isReadOnlyContext,
+  minimap: { enabled: false },
+  scrollBeyondLastLine: false,
+  fontSize: 14,
+  fontFamily: 'Consolas, monospace'
+}));
 const viewModeOptions = computed(() => {
   const _lang = i18next.language;
   return [
     { name: t('preview'), value: 'preview' },
-    { name: t('source'), value: 'source' }
+    { name: t('source'), value: 'source' },
+    { name: t('split'), value: 'split' }
   ];
 });
 
@@ -86,7 +96,7 @@ const initMarkdownRenderer = async () => {
 };
 
 const renderMarkdown = async () => {
-  if (viewMode.value !== 'preview' || !markdownRenderer) return;
+  if (viewMode.value === 'source' || !markdownRenderer) return;
   renderedHtml.value = await markdownRenderer.render(code.value);
 };
 
@@ -189,9 +199,26 @@ const handleKeyDown = (e) => {
         optionLabel="name"
         optionValue="value"
         :allowEmpty="false"
-        class="shadow-lg"
+        class="view-mode-toggle shadow-lg"
       />
     </div>
+
+    <Splitter v-if="viewMode === 'split' && !loading && !error" class="h-full">
+      <SplitterPanel class="overflow-hidden">
+        <vue-monaco-editor
+          v-model:value="code"
+          theme="vs-dark"
+          language="markdown"
+          :options="editorOptions"
+          class="h-full w-full"
+        />
+      </SplitterPanel>
+      <SplitterPanel class="overflow-hidden">
+        <div class="markdown-preview h-full overflow-auto p-8 md:p-12">
+          <div class="max-w-4xl mx-auto markdown-body" v-html="renderedHtml"></div>
+        </div>
+      </SplitterPanel>
+    </Splitter>
 
     <!-- Preview Mode -->
     <div
@@ -207,13 +234,7 @@ const handleKeyDown = (e) => {
       v-model:value="code"
       theme="vs-dark"
       language="markdown"
-      :options="{
-        readOnly: props.isReadOnlyContext,
-        minimap: { enabled: false },
-        scrollBeyondLastLine: false,
-        fontSize: 14,
-        fontFamily: 'Consolas, monospace'
-      }"
+      :options="editorOptions"
       class="h-full w-full"
     />
   </div>
@@ -339,5 +360,11 @@ const handleKeyDown = (e) => {
 
 .markdown-body :deep(table tr:nth-child(2n)) {
   background-color: var(--p-content-hover-background);
+}
+
+@media (max-width: 767px) {
+  .view-mode-toggle :deep(.p-togglebutton:nth-child(3)) {
+    display: none;
+  }
 }
 </style>
