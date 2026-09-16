@@ -93,12 +93,12 @@ const editorOptions = computed(() => ({
 }));
 const viewModeOptions = computed(() => {
   const _lang = i18next.language;
-  const options = [
-    { name: t('preview'), value: 'preview' },
-    { name: t('source'), value: 'source' }
-  ];
-  if (!props.isReadOnlyContext && !props.isTutorialContext) {
-    options.push({ name: t('split'), value: 'split' });
+  const options = [{ name: t('preview'), value: 'preview' }];
+  if (!props.isReadOnlyContext) {
+    options.push(
+      { name: t('source'), value: 'source' },
+      { name: t('split'), value: 'split' }
+    );
   }
   return options;
 });
