@@ -73,11 +73,14 @@ const editorOptions = computed(() => ({
 }));
 const viewModeOptions = computed(() => {
   const _lang = i18next.language;
-  return [
+  const options = [
     { name: t('preview'), value: 'preview' },
-    { name: t('source'), value: 'source' },
-    { name: t('split'), value: 'split' }
+    { name: t('source'), value: 'source' }
   ];
+  if (!props.isReadOnlyContext && !props.isTutorialContext) {
+    options.push({ name: t('split'), value: 'split' });
+  }
+  return options;
 });
 
 let markdownRenderer;
