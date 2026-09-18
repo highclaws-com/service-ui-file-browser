@@ -123,7 +123,7 @@ const codeExtensions = new Set([
   'xml', 'sql', 'dockerfile', 'makefile', 'log',
   'rs', 'rb', 'php', 'java', 'c', 'cpp', 'h', 'hpp',
   'swift', 'kt', 'r', 'lua', 'pl', 'ex', 'exs', 'zig', 'nim',
-  'conf', 'properties', 'tex'
+  'conf', 'properties', 'tex', 'mk'
 ]);
 
 const isMarkdown = computed(() => extension.value === 'md');
