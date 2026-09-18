@@ -42,7 +42,24 @@ const extMap = {
   'csv': 'plaintext',
   'html': 'html',
   'css': 'css',
-  'tex': 'latex'
+  'tex': 'latex',
+  'ini': 'ini',
+  'xml': 'xml',
+  'sql': 'sql',
+  'dockerfile': 'dockerfile',
+  'rs': 'rust',
+  'rb': 'ruby',
+  'php': 'php',
+  'java': 'java',
+  'c': 'c',
+  'cpp': 'cpp',
+  'h': 'c',
+  'hpp': 'cpp',
+  'swift': 'swift',
+  'kt': 'kotlin',
+  'r': 'r',
+  'lua': 'lua',
+  'pl': 'perl'
 };
 
 let latexRegistered = false;
