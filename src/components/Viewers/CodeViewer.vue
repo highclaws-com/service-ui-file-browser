@@ -3,6 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue';
 import axios from 'axios';
 import { useTranslation } from 'i18next-vue';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
+import { registerLaTeXLanguage } from 'monaco-latex';
 import { FileCode2, Save, Check } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -40,7 +41,16 @@ const extMap = {
   'tsv': 'plaintext',
   'csv': 'plaintext',
   'html': 'html',
-  'css': 'css'
+  'css': 'css',
+  'tex': 'latex'
+};
+
+let latexRegistered = false;
+const handleBeforeMount = (monaco) => {
+  if (!latexRegistered) {
+    registerLaTeXLanguage(monaco);
+    latexRegistered = true;
+  }
 };
 
 const resolvedLang = extMap[props.language] || 'plaintext';
@@ -146,6 +156,7 @@ const handleKeyDown = (e) => {
         fontFamily: 'Consolas, monospace'
       }"
       class="h-full w-full"
+      @beforeMount="handleBeforeMount"
     />
   </div>
 </template>
