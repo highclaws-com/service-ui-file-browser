@@ -96,7 +96,6 @@ watch(() => props.source, renderSource, { immediate: true });
   margin: 0.5rem 0;
   padding-left: 0.75rem;
   border-left: 3px solid var(--p-surface-400);
-  color: var(--p-text-muted-color);
 }
 
 .chat-msg-renderer :deep(code) {

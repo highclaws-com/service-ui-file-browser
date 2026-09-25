@@ -337,7 +337,7 @@ const handleKeyDown = (e) => {
 
 .markdown-body :deep(blockquote) {
   padding: 0 1em;
-  color: var(--p-text-muted-color);
+  color: var(--p-text-color);
   border-left: .25em solid var(--p-content-border-color);
 }
 
@@ -361,6 +361,7 @@ const handleKeyDown = (e) => {
 }
 
 .markdown-body :deep(pre code) {
+  color: var(--p-text-color);
   background-color: transparent;
   padding: 0;
 }
