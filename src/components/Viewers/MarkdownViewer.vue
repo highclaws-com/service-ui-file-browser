@@ -13,7 +13,8 @@ import { useToast } from 'primevue/usetoast';
 
 const layoutDebugContent = `# Project Notes
 
-This preview follows the active application theme.
+This preview follows the active application theme. Inline code like \`hc expose tcp:22\`
+and \`notes.md\` should remain readable in both light and dark modes.
 
 ## Tasks
 
@@ -338,7 +339,12 @@ const handleKeyDown = (e) => {
 .markdown-body :deep(blockquote) {
   padding: 0 1em;
   color: var(--p-text-color);
+  background-color: var(--p-surface-100);
   border-left: .25em solid var(--p-content-border-color);
+}
+
+:global(.p-dark) .markdown-body :deep(blockquote) {
+  background-color: var(--p-surface-800);
 }
 
 .markdown-body :deep(code) {
@@ -403,10 +409,6 @@ const handleKeyDown = (e) => {
 .markdown-body :deep(table tr) {
   background-color: var(--p-content-background);
   border-top: 1px solid var(--p-content-border-color);
-}
-
-.markdown-body :deep(table tr:nth-child(2n)) {
-  background-color: var(--p-content-hover-background);
 }
 
 @media (max-width: 767px) {
