@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useTranslation } from 'i18next-vue';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
 import { registerLaTeXLanguage } from 'monaco-latex';
+import { registerDiffLanguage, DIFF_THEME } from '../../utils/monacoDiff';
 import { FileCode2, Save, Check } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -15,6 +16,36 @@ const props = defineProps({
 const emit = defineEmits(['has-change']);
 
 const { t } = useTranslation();
+
+const layoutDebugDiffContent = `From 3f9c2a1e7b4d5c6a8e0f1b2c3d4e5f6a7b8c9d0e Mon Sep 17 00:00:00 2001
+From: Dev <dev@example.com>
+Date: Mon, 28 Sep 2026 14:02:11 +0800
+Subject: [PATCH] retry failed chunk uploads once before erroring
+
+---
+ src/upload.js | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/src/upload.js b/src/upload.js
+index 83db48f..bf269f4 100644
+--- a/src/upload.js
++++ b/src/upload.js
+@@ -12,9 +12,12 @@ export const uploadChunk = async (file, index) => {
+   const start = index * CHUNK_SIZE;
+   const blob = file.slice(start, start + CHUNK_SIZE);
+-  const res = await fetch(url, { method: 'PUT', body: blob });
+-  if (!res.ok) throw new Error('upload failed');
+-  return res;
++  for (let attempt = 0; attempt < 2; attempt++) {
++    const res = await fetch(url, { method: 'PUT', body: blob });
++    if (res.ok) return res;
++  }
++  throw new Error(\`upload failed after retry: chunk \${index}\`);
+ };
+ 
+ export const CHUNK_SIZE = 4 * 1024 * 1024;
+\\ No newline at end of file
+`;
 
 const code = ref('');
 const originalCode = ref('');
@@ -62,15 +93,17 @@ const extMap = {
   'pl': 'perl'
 };
 
-let latexRegistered = false;
+let customLanguagesRegistered = false;
 const handleBeforeMount = (monaco) => {
-  if (!latexRegistered) {
+  if (!customLanguagesRegistered) {
     registerLaTeXLanguage(monaco);
-    latexRegistered = true;
+    registerDiffLanguage(monaco);
+    customLanguagesRegistered = true;
   }
 };
 
 const resolvedLang = extMap[props.language] || 'plaintext';
+const resolvedTheme = resolvedLang === 'diff' ? DIFF_THEME : 'vs-dark';
 
 const hasChanges = computed(() => {
   return code.value !== originalCode.value;
@@ -106,8 +139,13 @@ const saveChanges = async () => {
 
 onMounted(async () => {
   try {
-    const res = await axios.get(props.fileUrl, { responseType: 'text' });
-    const textData = typeof res.data === 'string' ? res.data : JSON.stringify(res.data, null, 2);
+    let textData;
+    if (import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true' && resolvedLang === 'diff') {
+      textData = layoutDebugDiffContent;
+    } else {
+      const res = await axios.get(props.fileUrl, { responseType: 'text' });
+      textData = typeof res.data === 'string' ? res.data : JSON.stringify(res.data, null, 2);
+    }
     code.value = textData;
     originalCode.value = textData;
   } catch (err) {
@@ -163,7 +201,7 @@ const handleKeyDown = (e) => {
     <vue-monaco-editor
       v-if="!loading && !error"
       v-model:value="code"
-      theme="vs-dark"
+      :theme="resolvedTheme"
       :language="resolvedLang"
       :options="{
         readOnly: props.isReadOnlyContext,
