@@ -381,7 +381,8 @@ const mockFiles = [
   { name: 'profile.png', isDir: false, size: 524288, ext: 'png', mtime: new Date().toISOString(), tags: [] },
   { name: 'data.csv', isDir: false, size: 2048, ext: 'csv', mtime: '2022-12-05T16:00:00Z', tags: ['[archive]'] },
   { name: 'script.js', isDir: false, size: 4096, ext: 'js', mtime: new Date(Date.now() - 3600000).toISOString() },
-  { name: 'notes.md', isDir: false, size: 1024, ext: 'md', mtime: new Date(Date.now() - 86400000).toISOString(), tags: [] }
+  { name: 'notes.md', isDir: false, size: 1024, ext: 'md', mtime: new Date(Date.now() - 86400000).toISOString(), tags: [] },
+  { name: 'fix-upload-retry.patch', isDir: false, size: 1536, ext: 'patch', mtime: new Date(Date.now() - 172800000).toISOString(), tags: [] }
 ].map(f => ({ ...f, path: `${mockDir}/${f.name}` }))
 
 const mockTagsData = {
@@ -1058,7 +1059,7 @@ const onPage = (event) => loadFiles(event.page + 1)
 const fileIcon = (item) => {
   if (item.isDir) return Folder
   const ext = item.name.split('.').pop()?.toLowerCase()
-  if (['js', 'ts', 'py', 'html', 'css', 'json', 'yaml', 'yml', 'ini', 'config', 'cfg', 'toml', 'env', 'sh', 'bash', 'xml', 'sql', 'dockerfile', 'makefile', 'log', 'csv', 'rs', 'rb', 'php', 'java', 'c', 'cpp', 'h', 'hpp', 'swift', 'kt', 'r', 'lua', 'pl', 'ex', 'exs', 'zig', 'nim', 'conf', 'properties', 'go', 'vue'].includes(ext)) return Code
+  if (['js', 'ts', 'py', 'html', 'css', 'json', 'yaml', 'yml', 'ini', 'config', 'cfg', 'toml', 'env', 'sh', 'bash', 'diff', 'patch', 'xml', 'sql', 'dockerfile', 'makefile', 'log', 'csv', 'rs', 'rb', 'php', 'java', 'c', 'cpp', 'h', 'hpp', 'swift', 'kt', 'r', 'lua', 'pl', 'ex', 'exs', 'zig', 'nim', 'conf', 'properties', 'go', 'vue'].includes(ext)) return Code
   if (['jpg', 'png', 'gif', 'jpeg', 'webp', 'svg'].includes(ext)) return ImageIcon
   if (['mp4', 'm4v', 'mov', 'webm', 'ogg', 'ogv', 'mkv', 'avi', 'wmv', 'flv', 'mpeg', 'mpg', '3gp', '3g2', 'ts', 'm2ts', 'mts'].includes(ext)) return Film
   if (['mp3', 'wav', 'flac', 'aac', 'm4a'].includes(ext)) return FileMusic
