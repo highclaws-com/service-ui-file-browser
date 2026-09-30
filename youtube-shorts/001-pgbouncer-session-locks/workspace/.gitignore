@@ -4,3 +4,4 @@ build/
 audio/
 public/
 .venv/
+*.zip
