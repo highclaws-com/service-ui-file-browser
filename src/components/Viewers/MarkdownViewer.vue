@@ -343,7 +343,7 @@ const handleKeyDown = (e) => {
   border-left: .25em solid var(--p-content-border-color);
 }
 
-:global(.p-dark) .markdown-body :deep(blockquote) {
+.p-dark .markdown-body :deep(blockquote) {
   background-color: var(--p-surface-800);
 }
 
