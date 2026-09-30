@@ -1,0 +1,23 @@
+{
+  "name": "pgbouncer-session-locks",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts --port 3000 --no-open",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts PgBouncerLocks out/video.mp4 --browser-executable /opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@remotion/cli": "^4.0.530",
+    "@remotion/player": "^4.0.530",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "remotion": "^4.0.530"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,30 @@
+<title>PgBouncer Lock Leak</title>
+<style>
+/* Layout: one centered phone-width column, the 9:16 player first, scene jumps below. */
+:root {
+  --bg: #F6EEE2; --fg: #2D241F; --muted: #75665B; --line: #E4D3BB; --chip: #FFFDF8; --accent: #F26A21;
+  --sans: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1B1613; --fg: #F4E9DA; --muted: #B3A08F; --line: #3A2F28; --chip: #251E1A; --accent: #FF8A45; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #1B1613; --fg: #F4E9DA; --muted: #B3A08F; --line: #3A2F28; --chip: #251E1A; --accent: #FF8A45; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); padding: 20px 16px; }
+header { max-width: 440px; margin: 0 auto 14px; }
+h1 { font-size: 1.25rem; margin: 0 0 4px; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); font-size: .9rem; }
+.wrap { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.wrap > div:first-child { border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+.scenes { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.scenes button { display: flex; gap: 12px; align-items: baseline; text-align: left; padding: 10px 12px;
+  background: var(--chip); color: var(--fg); border: 1px solid var(--line); border-radius: 10px;
+  font: 600 .9rem var(--sans); cursor: pointer; }
+.scenes button:hover { border-color: var(--accent); }
+.scenes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scenes .n { font-family: var(--mono); color: var(--accent); min-width: 1.2em; }
+.scenes .t { margin-left: auto; font-family: var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+</style>
+<header>
+  <h1>PgBouncer transaction mode leaks session advisory locks</h1>
+  <p>Silent visual draft · 1080×1920 · 30 fps · live Remotion player</p>
+</header>
+<div id="root"></div>
