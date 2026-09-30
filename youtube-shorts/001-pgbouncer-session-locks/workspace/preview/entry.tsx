@@ -14,6 +14,7 @@ const App: React.FC = () => {
       <Player
         ref={ref}
         component={PgBouncerLocks}
+        inputProps={{audioSrc: 'narration_full.wav'}}
         durationInFrames={TOTAL_FRAMES}
         fps={FPS}
         compositionWidth={WIDTH}

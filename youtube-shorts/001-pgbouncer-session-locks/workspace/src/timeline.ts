@@ -66,18 +66,18 @@ export const SCENES: SceneDef[] = [
     id: 'pool',
     badge: 'STEP 1 · THE POOL',
     title: 'One transaction, one backend 🔁',
-    seconds: 11,
+    seconds: 12.5,
     beats: [
       {at: 0, sql: {label: 'APP A', lines: ['BEGIN;', "UPDATE jobs SET state = 'run';", 'COMMIT;'], active: -1}},
       {
-        at: 0.8,
+        at: 6.4,
         sql: {active: 0},
         clients: {A: {status: 'txn → pid 101', tone: 'active'}},
         backends: {'101': {client: 'APP A', clientTone: 'active', lock: null, focus: 'teal'}},
       },
-      {at: 3.6, sql: {active: 1}},
+      {at: 8.6, sql: {active: 1}},
       {
-        at: 7.2,
+        at: 10.8,
         sql: {active: 2},
         clients: {A: idle},
         backends: {'101': {client: null, lock: null, focus: 'teal'}},
@@ -89,22 +89,22 @@ export const SCENES: SceneDef[] = [
     id: 'session-lock',
     badge: 'STEP 2 · SESSION LOCK',
     title: 'The lock belongs to the backend 🔒',
-    seconds: 12.5,
+    seconds: 13.8,
     beats: [
       {at: 0, sql: {label: 'APP A', lines: ['BEGIN;', 'SELECT pg_advisory_lock(123);', 'COMMIT;'], active: -1, results: []}},
       {
-        at: 0.5,
+        at: 0.4,
         sql: {active: 0},
         clients: {A: {status: 'txn → pid 101', tone: 'active'}},
         backends: {'101': {client: 'APP A', clientTone: 'active', lock: null}},
       },
       {
-        at: 2.2,
+        at: 1.6,
         sql: {active: 1},
         backends: {'101': {client: 'APP A', clientTone: 'active', lock: sessionLock, focus: 'red'}},
       },
       {
-        at: 8.2,
+        at: 10.0,
         sql: {active: 2, results: [{text: '-- lock still held by pid 101', tone: 'warn'}]},
         clients: {A: believes},
         backends: {'101': {client: null, lock: sessionLock, focus: 'red'}},
@@ -116,27 +116,27 @@ export const SCENES: SceneDef[] = [
     id: 'mutex-broken',
     badge: 'STEP 3 · MUTEX BROKEN',
     title: 'Another client walks right in 🚨',
-    seconds: 16,
+    seconds: 19.7,
     beats: [
       {at: 0, sql: {label: 'APP B', lines: ['BEGIN;', 'SELECT pg_advisory_lock(123);', 'COMMIT;'], active: -1, results: []}},
       {
-        at: 3.2,
+        at: 3.4,
         sql: {active: 0},
         clients: {B: {status: 'txn → pid 101', tone: 'active'}},
         backends: {'101': {client: 'APP B', clientTone: 'active', lock: sessionLock, focus: 'red'}},
       },
-      {at: 5.2, sql: {active: 1}},
+      {at: 6.3, sql: {active: 1}},
       {
-        at: 8.0,
+        at: 8.8,
         sql: {results: [{text: '-- same session: re-entrant, no wait', tone: 'warn'}]},
-        clients: {B: {status: '🔒 granted instantly', tone: 'warn'}},
       },
+      {at: 12.3, clients: {B: {status: '🔒 granted instantly', tone: 'warn'}}},
       {
-        at: 11.0,
+        at: 15.6,
         clients: {A: inside, B: inside},
       },
       {
-        at: 13.8,
+        at: 18.2,
         sql: {active: 2},
         backends: {'101': {client: null, lock: sessionLock, focus: 'red'}},
       },
@@ -147,16 +147,16 @@ export const SCENES: SceneDef[] = [
     id: 'unlock-misses',
     badge: 'STEP 4 · UNLOCK MISSES',
     title: 'Your unlock lands elsewhere ⚠️',
-    seconds: 13.5,
+    seconds: 18.1,
     beats: [
       {
         at: 0,
         clients: {A: believes, B: believes},
         sql: {label: 'APP A', lines: ['SELECT pg_advisory_unlock(123);'], active: -1, results: []},
       },
+      {at: 0.6, sql: {active: 0}},
       {
-        at: 0.8,
-        sql: {active: 0},
+        at: 3.5,
         clients: {A: {status: 'txn → pid 102', tone: 'active'}},
         backends: {
           '101': {client: null, lock: sessionLock},
@@ -164,7 +164,7 @@ export const SCENES: SceneDef[] = [
         },
       },
       {
-        at: 5.0,
+        at: 11.5,
         sql: {
           results: [
             {text: '→ false', tone: 'warn'},
@@ -173,7 +173,7 @@ export const SCENES: SceneDef[] = [
         },
       },
       {
-        at: 9.0,
+        at: 15.0,
         clients: {A: {status: 'thinks it unlocked', tone: 'idle'}},
         backends: {
           '101': {client: 'none · orphaned', clientTone: 'bad', lock: sessionLock, focus: 'red'},
@@ -187,26 +187,26 @@ export const SCENES: SceneDef[] = [
     id: 'stuck',
     badge: 'STEP 5 · STUCK',
     title: 'Everyone else waits ⏳',
-    seconds: 16.5,
+    seconds: 22.3,
     beats: [
       {
         at: 0,
         sql: {label: 'APP C', lines: ['SELECT pg_advisory_lock(123);'], active: -1, results: []},
       },
       {
-        at: 0.8,
+        at: 1.5,
         sql: {active: 0},
         clients: {C: {status: 'txn → pid 102', tone: 'active'}},
         backends: {'102': {client: 'APP C', clientTone: 'active', lock: null}},
       },
       {
-        at: 3.4,
+        at: 5.5,
         clients: {C: {status: '⏳ waiting', tone: 'bad', focus: true, pulse: true}},
         backends: {'102': {client: 'APP C', clientTone: 'active', lock: {kind: 'session', granted: false}}},
         sql: {results: [{text: '-- blocked…', tone: 'comment'}]},
       },
       {
-        at: 7.0,
+        at: 9.2,
         sql: {
           results: [
             {text: '-- blocked…', tone: 'comment'},
@@ -215,7 +215,7 @@ export const SCENES: SceneDef[] = [
         },
       },
       {
-        at: 10.2,
+        at: 14.5,
         sql: {
           results: [
             {text: '-- blocked…', tone: 'comment'},
@@ -231,7 +231,7 @@ export const SCENES: SceneDef[] = [
     id: 'fix',
     badge: 'STEP 6 · THE FIX',
     title: 'Lock per transaction 🛡️',
-    seconds: 14,
+    seconds: 18.6,
     beats: [
       {
         at: 0,
@@ -251,13 +251,13 @@ export const SCENES: SceneDef[] = [
         backends: {'101': {client: 'APP A', clientTone: 'active', lock: null}},
       },
       {
-        at: 1.8,
+        at: 2.2,
         sql: {active: 1},
         backends: {'101': {client: 'APP A', clientTone: 'active', lock: {kind: 'xact', granted: true}, focus: 'teal'}},
       },
-      {at: 4.2, sql: {active: 2}},
+      {at: 5.0, sql: {active: 2}},
       {
-        at: 5.6,
+        at: 8.4,
         sql: {active: 3, results: [{text: '-- lock released at COMMIT / ROLLBACK', tone: 'ok'}]},
         clients: {A: {status: '✅ done', tone: 'ok'}},
         backends: {'101': {client: null, lock: null, focus: 'teal', clean: true}},
@@ -269,7 +269,7 @@ export const SCENES: SceneDef[] = [
     id: 'limit',
     badge: 'STEP 7 · THE LIMIT',
     title: 'One transaction, one lock 📏',
-    seconds: 14.5,
+    seconds: 16.5,
   },
 ];
 

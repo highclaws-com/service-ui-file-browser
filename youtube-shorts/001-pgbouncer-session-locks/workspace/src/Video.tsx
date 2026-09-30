@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ClientsPanel, DownArrow, PgBouncerBar, PostgresPanel, SqlWindow, changedAt} from './Board';
 import {LimitScene} from './LimitScene';
 import {Header, Page} from './Layout';
@@ -49,10 +49,11 @@ const BoardSceneView: React.FC<{scene: BoardScene}> = ({scene}) => {
 const SceneView: React.FC<{scene: SceneDef}> = ({scene}) =>
   scene.kind === 'board' ? <BoardSceneView scene={scene} /> : <LimitScene badge={scene.badge} title={scene.title} />;
 
-export const PgBouncerLocks: React.FC = () => {
+export const PgBouncerLocks: React.FC<{audioSrc?: string}> = ({audioSrc}) => {
   let from = 0;
   return (
     <AbsoluteFill style={{background: PALETTE.cream}}>
+      {audioSrc && <Audio src={audioSrc} />}
       {SCENES.map((scene) => {
         const dur = sceneFrames(scene);
         const seq = (

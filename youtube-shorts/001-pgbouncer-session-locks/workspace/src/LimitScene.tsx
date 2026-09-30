@@ -73,7 +73,7 @@ const Card: React.FC<{
 
 export const LimitScene: React.FC<{badge: string; title: string}> = ({badge, title}) => {
   const first = useEnter(0.4);
-  const second = useEnter(5.0);
+  const second = useEnter(5.6);
   return (
     <Page>
       <Header badge={badge} title={title} />
@@ -85,8 +85,8 @@ export const LimitScene: React.FC<{badge: string; title: string}> = ({badge, tit
         enter={first}
       >
         <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
-          <Span label="transaction" color={PALETTE.ink} segments={1} delay={1.2} />
-          <Span label="xact lock ✅" color={PALETTE.teal} segments={1} delay={2.0} />
+          <Span label="transaction" color={PALETTE.ink} segments={1} delay={2.4} />
+          <Span label="xact lock ✅" color={PALETTE.teal} segments={1} delay={3.2} />
         </div>
       </Card>
       <Card
@@ -97,8 +97,8 @@ export const LimitScene: React.FC<{badge: string; title: string}> = ({badge, tit
         enter={second}
       >
         <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
-          <Span label="txn 1   ·   txn 2" color={PALETTE.ink} segments={2} delay={5.8} />
-          <Span label="lock needed across both ⚠️" color={PALETTE.primaryOrange} segments={1} delay={6.6} />
+          <Span label="txn 1   ·   txn 2" color={PALETTE.ink} segments={2} delay={6.6} />
+          <Span label="lock needed across both ⚠️" color={PALETTE.primaryOrange} segments={1} delay={7.6} />
         </div>
       </Card>
     </Page>
