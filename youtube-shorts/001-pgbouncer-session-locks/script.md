@@ -72,7 +72,7 @@
 
 **On screen**
 - Badge: `STEP 6 · THE FIX 🛡️`
-- Title: `pg_advisory_xact_lock`
+- Title: `Lock per transaction 🛡️`
 - Visual: Board resets. APP A: `BEGIN;` on `pid 101` → `SELECT pg_advisory_xact_lock(123);` → lock row appears inside a dashed `TRANSACTION` box, tag `XACT`. `-- critical section` runs. `COMMIT;` → the box and the lock row disappear; `pid 101` returns with `pg_locks: none ✅`.
 
 **Voice-over**
@@ -85,9 +85,9 @@
 **On screen**
 - Badge: `STEP 7 · THE LIMIT 📏`
 - Title: `One transaction, one lock`
-- Visual: two stacked cards.
-  - `01 · Critical section fits in one BEGIN … COMMIT → pg_advisory_xact_lock`
-  - `02 · Lock must span transactions → session-mode pool or direct connection`
+- Visual: two stacked cards, each with lifetime bars.
+  - `01 · Critical section fits in one BEGIN … COMMIT`: a `transaction` bar and an equal-length `xact lock ✅` bar → `pg_advisory_xact_lock(123)`
+  - `02 · Lock must outlive the transaction`: `txn 1 · txn 2` split bar with a `lock needed across both ⚠️` bar spanning both → `session-mode pool or a direct connection`
 
 **Voice-over**
 > The trade-off: the lock lives only as long as the transaction. If your critical section spans several transactions, take the lock through a session-mode pool or a direct connection.
