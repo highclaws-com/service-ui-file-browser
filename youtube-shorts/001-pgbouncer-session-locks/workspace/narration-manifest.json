@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "speaker": "Ryan",
+  "language": "English",
+  "instruction": "Speak clearly, warmly, and with an upbeat technical-demo tone.",
+  "clips": [
+    {
+      "id": "full",
+      "file": "narration_full_raw.wav",
+      "text": "In Pee Gee Bouncer transaction mode, your app never owns a Postgres connection. It borrows a server backend for one transaction, and gives it back at commit. Now take a session-level advisory lock. Postgres tracks it per backend session, so it belongs to backend one-oh-one, not to your app. Commit does not release it. While App A is still working, App B lands on backend one-oh-one and asks for the same lock. Advisory locks are re-entrant within a session, so it is granted instantly. Two clients are now inside your critical section. When App A unlocks, Pee Gee Bouncer may route that call to backend one-oh-two. That backend holds nothing, so unlock returns false with a warning. The lock on one-oh-one stays. Now App C lands on backend one-oh-two and requests lock one-two-three. It waits. This is not a deadlock Postgres can detect. It waits until backend one-oh-one releases the lock, or Pee Gee Bouncer closes that server connection. The fix: use P G advisory X act lock. Postgres releases it automatically at commit or rollback, so the backend returns to the pool clean, and there is no unlock call to misroute. The trade-off: the lock lives only as long as the transaction. If your critical section spans several transactions, take the lock through a session-mode pool or a direct connection."
+    }
+  ]
+}
