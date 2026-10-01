@@ -5,7 +5,8 @@ import Hls from 'hls.js';
 
 const props = defineProps({
   fileUrl: String,
-  type: String
+  type: String,
+  subtitle: Object
 });
 
 // `pip`: true when the video moves into the floating PiP window, false when it leaves.
@@ -64,6 +65,7 @@ onMounted(() => {
       container: artRef.value,
       url: props.fileUrl,
       type: props.type,
+      subtitle: props.subtitle || {},
       volume: 0.5,
       isLive: false,
       muted: false,

@@ -42,6 +42,7 @@ const isFullscreen = ref(false);
 const previewRevision = ref(0);
 const videoPlaybackUrl = ref('');
 const videoPlaybackType = ref('');
+const videoSubtitle = ref(null);
 const videoPlaybackLoading = ref(false);
 const videoPlaybackError = ref('');
 const hasUnsavedChanges = ref(import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true');
@@ -160,12 +161,20 @@ const loadVideoPlayback = async () => {
   videoPlaybackError.value = '';
   videoPlaybackUrl.value = '';
   videoPlaybackType.value = '';
+  videoSubtitle.value = null;
 
   try {
     const res = await fetch(`${props.apiBase}/file/playback/start?path=${encodeURIComponent(props.file.path)}`);
     if (!res.ok) throw new Error(t('video_prepare_failed_status', { status: res.status }));
 
     let playback = await res.json();
+    if (requestId !== videoPlaybackRequest) return;
+    if (playback.subtitle) {
+      videoSubtitle.value = {
+        ...playback.subtitle,
+        url: `${props.apiBase}/${playback.subtitle.url}`
+      };
+    }
     while (playback.status === 'processing' || playback.status === 'idle') {
       await new Promise(resolve => setTimeout(resolve, 1500));
       if (requestId !== videoPlaybackRequest) return;
@@ -322,6 +331,7 @@ const handleBackdropClick = (event) => {
               :key="videoPlaybackUrl"
               :file-url="videoPlaybackUrl"
               :type="videoPlaybackType"
+              :subtitle="videoSubtitle"
               @pip="emit('pip', $event)"
             />
           </template>
