@@ -264,8 +264,9 @@
     </Dialog>
 
     <ViewerModal
-      v-if="selectedFile"
-      :file="selectedFile"
+      v-if="selectedFile || floatingFile"
+      :file="selectedFile || floatingFile"
+      :hidden="!selectedFile"
       :apiBase="API_BASE"
       :backend-base="BACKEND_BASE"
       :hasNext="hasNext"
@@ -277,6 +278,7 @@
       @close="closeViewer"
       @next="previewRelative(1)"
       @prev="previewRelative(-1)"
+      @pip="onViewerPip"
     />
 
     <UploadStatusWindow
@@ -416,6 +418,8 @@ const currentDir = ref(isLayoutDebug ? mockDir : '/')
 const files = ref(isLayoutDebug ? mockFiles.slice(0, 5) : [])
 const tagsData = ref(isLayoutDebug ? mockTagsData : {})
 const selectedFile = ref(null)
+// The video file playing in the PiP window; its viewer stays mounted (hidden) after closing.
+const floatingFile = ref(null)
 const selectedItem = ref(null)
 const clipboardItem = ref(null)
 const uploadQueue = ref(isLayoutDebug ? mockUploadQueue : [])
@@ -1169,6 +1173,23 @@ const closeViewer = () => {
     encodePathParts(previewPath),
     { mode: undefined }
   )
+}
+
+// PiP enter: remember the floating video's file.
+// PiP leave after the viewer was closed: reopen that viewer so the same video
+// returns to its old position, e.g. `/folder/movie.mkv` -> `/folder/movie.mkv?mode=preview`.
+const onViewerPip = (isFloating) => {
+  if (isFloating) {
+    floatingFile.value = selectedFile.value
+  } else {
+    if (!selectedFile.value) {
+      selectedFile.value = floatingFile.value
+      if (!isLayoutDebug) {
+        navigateBrowser(encodePathParts(floatingFile.value.path), { mode: 'preview' })
+      }
+    }
+    floatingFile.value = null
+  }
 }
 
 onMounted(() => {

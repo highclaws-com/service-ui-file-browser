@@ -25,10 +25,12 @@ const props = defineProps({
   currentDir: String,
   toAgentPath: Function,
   isReadOnlyContext: Boolean,
-  isTutorialContext: Boolean
+  isTutorialContext: Boolean,
+  // True while the viewer is closed but its video still floats in PiP.
+  hidden: Boolean
 });
 
-const emit = defineEmits(['close', 'next', 'prev']);
+const emit = defineEmits(['close', 'next', 'prev', 'pip']);
 
 const { t } = useTranslation();
 const toast = useToast();
@@ -89,6 +91,7 @@ const copyPath = async () => {
 const handleKeydown = (e) => {
   // Only trigger if not typing in an input/textarea (like Monaco editor)
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (props.hidden) return;
   
   if (e.key === 'ArrowRight' && props.hasNext) {
     confirmUnsavedChangesBeforeEmit('next');
@@ -198,6 +201,7 @@ const handleBackdropClick = (event) => {
 <template>
   <Teleport to="body">
     <div
+      v-show="!hidden"
       class="viewer-backdrop"
       :class="{ fullscreen: isFullscreen }"
       @click="handleBackdropClick"
@@ -318,6 +322,7 @@ const handleBackdropClick = (event) => {
               :key="videoPlaybackUrl"
               :file-url="videoPlaybackUrl"
               :type="videoPlaybackType"
+              @pip="emit('pip', $event)"
             />
           </template>
           <ImageViewer

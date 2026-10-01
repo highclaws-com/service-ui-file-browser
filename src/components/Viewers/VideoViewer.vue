@@ -8,6 +8,9 @@ const props = defineProps({
   type: String
 });
 
+// `pip`: true when the video moves into the floating PiP window, false when it leaves.
+const emit = defineEmits(['pip']);
+
 const artRef = ref(null);
 let art = null;
 let hls = null;
@@ -106,10 +109,17 @@ onMounted(() => {
         },
       },
     });
+    art.on('pip', (state) => emit('pip', state));
   }
 });
 
 onBeforeUnmount(() => {
+  // Another file replaces this player while it floats: close its PiP window too.
+  if (document.pictureInPictureElement === art.video) {
+    document.exitPictureInPicture();
+    emit('pip', false);
+  }
+
   if (hls) {
     hls.destroy();
     hls = null;
