@@ -21,7 +21,14 @@ jobs:
     - uses: actions/checkout@v2
 
     - name: Build image
-      run: docker build . --file Dockerfile --tag tmp
+      # Keep in sync with the parent repo's config.env:
+      # MAX_UPLOAD_MB = PUBLIC_MAX_UPLOAD_MB,
+      # CONSOLE_SANDBOX_URL = https://${GATEWAY_DOMAIN}/console/sandbox.
+      run: >
+        docker build . --file Dockerfile
+        --build-arg MAX_UPLOAD_MB=50
+        --build-arg CONSOLE_SANDBOX_URL=https://highclaws.com/console/sandbox
+        --tag tmp
 
     - name: Docker registry login
       run: >
