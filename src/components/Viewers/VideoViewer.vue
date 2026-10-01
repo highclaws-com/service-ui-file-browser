@@ -42,7 +42,7 @@ const handleTapZone = (side) => {
 };
 
 const handleViewerTap = (event) => {
-  if (event.target.closest('.art-bottom, .art-controls, .art-progress')) return;
+  if (event.target.closest('.art-bottom, .art-controls, .art-progress, .art-settings')) return;
 
   const rect = artRef.value?.getBoundingClientRect();
   if (!rect) return;
