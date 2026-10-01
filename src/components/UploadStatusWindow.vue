@@ -69,7 +69,13 @@
         </div>
 
         <div v-if="item.error" class="upload-error">
-          {{ t(item.error.key, item.error.params) }}
+          <i18next :translation="t(item.error.key, item.error.params)">
+            <template #link>
+              <a :href="CONSOLE_SANDBOX_URL" target="_blank" rel="noopener" class="upload-error-link">
+                {{ t('sandbox_management') }}
+              </a>
+            </template>
+          </i18next>
         </div>
       </div>
     </div>
@@ -90,6 +96,7 @@ defineEmits(['cancel', 'clear', 'close', 'remove'])
 
 const { t } = useTranslation()
 const vTooltip = Tooltip
+const CONSOLE_SANDBOX_URL = import.meta.env.VITE_CONSOLE_SANDBOX_URL
 
 const completedCount = computed(() => props.uploads.filter((item) => item.status === 'success').length)
 
@@ -253,6 +260,11 @@ const uploadProgressWidth = (item) => {
 .upload-error {
   font-size: 0.675rem;
   line-height: 1.25;
+}
+
+.upload-error-link {
+  color: inherit;
+  text-decoration: underline;
 }
 
 @media (max-width: 760px) {
