@@ -105,6 +105,7 @@
 
       <form class="composer" @submit.prevent="sendMessage">
         <Textarea
+          ref="composerInput"
           v-model="activeChat.input"
           fluid
           autoResize
@@ -230,6 +231,7 @@ const activeChat = ref(createChat())
 const scrollArea = ref(null)
 const sessions = ref([])
 const sessionMenu = ref(null)
+const composerInput = ref(null)
 let nextId = 0
 
 watch(visible, (isVisible) => {
@@ -613,6 +615,13 @@ const sendMessage = async () => {
     }
     chat.controller = null
     void fetchSessions()
+    // The composer textarea is disabled during the turn, which drops focus.
+    // Refocus it only if this chat is still shown; when the drawer is closed
+    // the textarea is unmounted and composerInput is null.
+    if (activeChat.value === chat) {
+      await nextTick()
+      composerInput.value?.$el.focus()
+    }
   }
 }
 
