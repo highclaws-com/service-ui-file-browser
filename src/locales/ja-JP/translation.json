@@ -21,6 +21,8 @@
   "previous_page": "前のページ",
   "next_page": "次のページ",
   "pdf_loading": "PDF を読み込み中...",
+  "pdf_single_page": "1ページ",
+  "pdf_two_pages": "2ページ",
   "reset": "リセット",
   "photopea_loading": "Photopea を読み込み中...",
   "wopi_connecting": "ドキュメントサーバーに接続中...",

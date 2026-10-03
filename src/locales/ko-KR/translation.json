@@ -21,6 +21,8 @@
   "previous_page": "이전 페이지",
   "next_page": "다음 페이지",
   "pdf_loading": "PDF를 불러오는 중...",
+  "pdf_single_page": "한 페이지",
+  "pdf_two_pages": "두 페이지",
   "reset": "초기화",
   "photopea_loading": "Photopea를 불러오는 중...",
   "wopi_connecting": "문서 서버에 연결하는 중...",

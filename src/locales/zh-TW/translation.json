@@ -21,6 +21,8 @@
   "previous_page": "上一頁",
   "next_page": "下一頁",
   "pdf_loading": "正在載入 PDF...",
+  "pdf_single_page": "單頁",
+  "pdf_two_pages": "雙頁",
   "reset": "重設",
   "photopea_loading": "正在載入 Photopea...",
   "wopi_connecting": "正在連線至文件伺服器...",

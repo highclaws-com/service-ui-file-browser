@@ -21,6 +21,8 @@
   "previous_page": "Página anterior",
   "next_page": "Próxima página",
   "pdf_loading": "Carregando PDF...",
+  "pdf_single_page": "Página única",
+  "pdf_two_pages": "Duas páginas",
   "reset": "Redefinir",
   "photopea_loading": "Carregando Photopea...",
   "wopi_connecting": "Conectando ao servidor de documentos...",
