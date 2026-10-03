@@ -814,7 +814,6 @@ const removeUploadItem = (id) => {
 
 const clearFinishedUploads = () => {
   uploadQueue.value = uploadQueue.value.filter((item) => item.status === 'pending' || item.status === 'uploading')
-  if (!uploadQueue.value.length) uploadWindowVisible.value = false
 }
 
 const createFolder = async () => {
