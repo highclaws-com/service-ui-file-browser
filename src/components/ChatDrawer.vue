@@ -51,7 +51,7 @@
         <article v-for="(message, messageIndex) in activeChat.messages" :key="message.id" class="message" :class="`message-${message.role}`">
           <Avatar
             v-if="message.role !== 'user'"
-            icon="pi pi-microchip-ai"
+            v-bind="assistantAvatar"
             shape="circle"
             class="message-avatar assistant-avatar"
           />
@@ -232,6 +232,7 @@ const scrollArea = ref(null)
 const sessions = ref([])
 const sessionMenu = ref(null)
 const composerInput = ref(null)
+const assistantAvatar = ref({ icon: 'pi pi-microchip-ai' })
 let nextId = 0
 
 watch(visible, (isVisible) => {
@@ -625,6 +626,15 @@ const sendMessage = async () => {
   }
 }
 
+const loadAssistantAvatar = () => {
+  Promise.all([
+    fetch('/mgr/api/v1/agents').then((res) => res.json()),
+    import('./agentAvatar.js')
+  ]).then(([{ agents }, { avatarProps }]) => {
+    assistantAvatar.value = avatarProps(agents[0].display_name)
+  })
+}
+
 const toggleSessionMenu = (event) => {
   fetchSessions()
   sessionMenu.value.toggle(event)
@@ -638,6 +648,7 @@ watch(visible, (isVisible) => {
 
 onMounted(() => {
   fetchSessions()
+  loadAssistantAvatar()
   document.addEventListener('chat-send-message', handleExternalSendMessage)
 })
 
