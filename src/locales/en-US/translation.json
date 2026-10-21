@@ -1,4 +1,5 @@
 {
+  "default_agent": "Default_Assistant",
   "app_title": "File Browser",
   "language": "Language",
   "dark_mode": "Dark mode",

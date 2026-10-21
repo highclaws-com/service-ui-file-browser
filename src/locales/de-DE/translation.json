@@ -1,4 +1,5 @@
 {
+  "default_agent": "Standardassistent",
   "app_title": "Dateibrowser",
   "language": "Sprache",
   "dark_mode": "Dunkler Modus",

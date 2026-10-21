@@ -1,4 +1,5 @@
 {
+  "default_agent": "デフォルトアシスタント",
   "app_title": "ファイルブラウザ",
   "language": "言語",
   "dark_mode": "ダークモード",

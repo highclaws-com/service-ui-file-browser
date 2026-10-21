@@ -626,13 +626,20 @@ const sendMessage = async () => {
   }
 }
 
-const loadAssistantAvatar = () => {
-  Promise.all([
-    fetch('/mgr/api/v1/agents').then((res) => res.json()),
-    import('./agentAvatar.js')
-  ]).then(([{ agents }, { avatarProps }]) => {
-    assistantAvatar.value = avatarProps(agents[0].display_name)
-  })
+const loadAssistantAvatar = async () => {
+  try {
+    const [{ agents }, { avatarProps }] = await Promise.all([
+      fetch('/mgr/api/v1/agents').then((res) => {
+        if (!res.ok) throw new Error(`Failed to load agents: ${res.status}`)
+        return res.json()
+      }),
+      import('./agentAvatar.js')
+    ])
+    assistantAvatar.value = avatarProps(agents[0].display_name || t('default_agent'))
+  } catch (error) {
+    console.error('Failed to load assistant avatar:', error)
+    assistantAvatar.value = { icon: 'pi pi-microchip-ai' }
+  }
 }
 
 const toggleSessionMenu = (event) => {

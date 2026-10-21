@@ -1,4 +1,5 @@
 {
+  "default_agent": "기본_어시스턴트",
   "app_title": "파일 브라우저",
   "language": "언어",
   "dark_mode": "다크 모드",

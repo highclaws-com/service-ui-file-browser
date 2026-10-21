@@ -1,4 +1,5 @@
 {
+  "default_agent": "Asistente_predeterminado",
   "app_title": "Explorador de archivos",
   "language": "Idioma",
   "dark_mode": "Modo oscuro",
