@@ -775,15 +775,21 @@ const uploadFile = ({ files: selected }) => {
 const isFileDrag = (event) => Array.from(event.dataTransfer?.types || []).includes('Files')
 
 const onBrowserDragEnter = (event) => {
-  if (!isFileDrag(event)) return
+  if (!isFileDrag(event) || hasRestrictedActions.value) return
   browserDragDepth += 1
   isDragOver.value = true
 }
 
 const onBrowserDragOver = (event) => {
   if (!isFileDrag(event)) return
-  event.dataTransfer.dropEffect = 'copy'
-  isDragOver.value = true
+  if (hasRestrictedActions.value) {
+    // Tutorial and read-only pages reject file drops: no drop overlay,
+    // "not allowed" cursor.
+    event.dataTransfer.dropEffect = 'none'
+  } else {
+    event.dataTransfer.dropEffect = 'copy'
+    isDragOver.value = true
+  }
 }
 
 const onBrowserDragLeave = (event) => {
