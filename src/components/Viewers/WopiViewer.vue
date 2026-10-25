@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
+import i18next from 'i18next';
 import { useTranslation } from 'i18next-vue';
 
 const props = defineProps({
@@ -22,6 +23,24 @@ const encodeBase64UTF8 = (str) => {
 
 const backendWopiUrl = `${absoluteBackendUrl}/wopi/files/${encodeBase64UTF8(props.file.path)}`;
 
+// Our locale -> Collabora `lang` key, from its browser/dist/l10n/localizations.json.
+// Collabora has no region variants for these languages: 'de-DE' -> 'de'.
+// Chinese and Portuguese keep their region: 'zh-TW' (Traditional), 'pt-BR'.
+const COLLABORA_LANGS = {
+  'en-US': 'en-US',
+  'de-DE': 'de',
+  'fr-FR': 'fr',
+  'zh-CN': 'zh-CN',
+  'zh-TW': 'zh-TW',
+  'ja-JP': 'ja',
+  'ko-KR': 'ko',
+  'es-ES': 'es',
+  'pt-BR': 'pt-BR',
+};
+// resolvedLanguage is the locale the UI is shown in, always one of the keys
+// above: 'de-DE' -> 'de-DE', but unsupported 'de-AT' or 'it-IT' -> 'en-US'.
+const collaboraLang = COLLABORA_LANGS[i18next.resolvedLanguage];
+
 const wopiServerURL = ref('');
 const wopiToken = ref('');
 const isConfigured = ref(false);
@@ -31,7 +50,7 @@ onMounted(async () => {
     const response = await fetch(`${import.meta.env.BASE_URL}/wopi-token`, { cache: 'no-store' });
     const data = await response.json();
     wopiToken.value = data.token || '';
-    wopiServerURL.value = `${data.serverUrl}/browser/dist/cool.html?WOPISrc=`;
+    wopiServerURL.value = `${data.serverUrl}/browser/dist/cool.html?lang=${collaboraLang}&WOPISrc=`;
   } catch (err) {
     console.error('Failed to load WOPI token', err);
   }
