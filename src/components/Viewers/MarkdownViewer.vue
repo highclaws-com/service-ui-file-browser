@@ -125,7 +125,6 @@ const renderMermaid = async () => {
 
 const initMarkdownRenderer = async () => {
   markdownRenderer = await createMarkdownMathRenderer({
-    markdownItOptions: { html: true },
     mermaid: true,
     imageSrcResolver: (src) => {
       if (src.match(/^(https?:\/\/|\/)/)) return src;
