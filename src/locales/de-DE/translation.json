@@ -103,7 +103,8 @@
     "FILE_NOT_FOUND": "Die Datei oder der Ordner existiert nicht mehr.",
     "FILE_CONFLICT": "Der Dateivorgang konnte wegen eines Konflikts nicht abgeschlossen werden.",
     "FILE_TOO_LARGE": "Die Datei ist zu groß.",
-    "FILE_OPERATION_FAILED": "Der Dateivorgang ist fehlgeschlagen. Bitte versuchen Sie es später erneut."
+    "FILE_OPERATION_FAILED": "Der Dateivorgang ist fehlgeschlagen. Bitte versuchen Sie es später erneut.",
+    "STORAGE_FULL": "Der Speicher ist voll."
   },
   "created": "Erstellt",
   "renamed": "Umbenannt",

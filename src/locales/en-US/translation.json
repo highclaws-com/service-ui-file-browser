@@ -103,7 +103,8 @@
     "FILE_NOT_FOUND": "The file or folder no longer exists.",
     "FILE_CONFLICT": "The file operation could not be completed because of a conflict.",
     "FILE_TOO_LARGE": "The file is too large.",
-    "FILE_OPERATION_FAILED": "The file operation failed. Please try again later."
+    "FILE_OPERATION_FAILED": "The file operation failed. Please try again later.",
+    "STORAGE_FULL": "Storage is full."
   },
   "created": "Created",
   "renamed": "Renamed",

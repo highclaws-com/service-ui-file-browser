@@ -103,7 +103,8 @@
     "FILE_NOT_FOUND": "檔案或資料夾已不存在。",
     "FILE_CONFLICT": "檔案操作發生衝突，無法完成。",
     "FILE_TOO_LARGE": "檔案太大。",
-    "FILE_OPERATION_FAILED": "檔案操作失敗，請稍後再試。"
+    "FILE_OPERATION_FAILED": "檔案操作失敗，請稍後再試。",
+    "STORAGE_FULL": "儲存空間已滿。"
   },
   "created": "已建立",
   "renamed": "已重新命名",

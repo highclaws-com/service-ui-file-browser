@@ -730,6 +730,8 @@ const processUploadQueue = async () => {
       item.status = axios.isCancel(err) ? 'cancelled' : 'error'
       if (axios.isCancel(err)) {
         item.error = { key: 'upload_cancelled', params: {} }
+      } else if (err.response?.data?.code === 'STORAGE_FULL') {
+        item.error = { key: 'errors.STORAGE_FULL', params: {} }
       } else {
         item.error = { key: 'upload_failed', params: {} }
       }

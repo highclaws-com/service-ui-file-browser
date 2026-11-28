@@ -168,7 +168,11 @@ const saveChanges = async () => {
     toast.add({ severity: 'success', summary: t('success'), detail: t('saved'), life: 2200 });
   } catch (err) {
     console.error('Failed to save file:', err);
-    alert(t('file_save_failed'));
+    if (err.response?.data?.code === 'STORAGE_FULL') {
+      alert(t('errors.STORAGE_FULL'));
+    } else {
+      alert(t('file_save_failed'));
+    }
   } finally {
     saving.value = false;
   }

@@ -103,7 +103,8 @@
     "FILE_NOT_FOUND": "O arquivo ou a pasta não existe mais.",
     "FILE_CONFLICT": "Não foi possível concluir a operação de arquivo devido a um conflito.",
     "FILE_TOO_LARGE": "O arquivo é grande demais.",
-    "FILE_OPERATION_FAILED": "A operação de arquivo falhou. Tente novamente mais tarde."
+    "FILE_OPERATION_FAILED": "A operação de arquivo falhou. Tente novamente mais tarde.",
+    "STORAGE_FULL": "O armazenamento está cheio."
   },
   "created": "Criado",
   "renamed": "Renomeado",

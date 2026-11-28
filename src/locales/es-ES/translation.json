@@ -103,7 +103,8 @@
     "FILE_NOT_FOUND": "El archivo o la carpeta ya no existe.",
     "FILE_CONFLICT": "No se pudo completar la operación de archivo debido a un conflicto.",
     "FILE_TOO_LARGE": "El archivo es demasiado grande.",
-    "FILE_OPERATION_FAILED": "La operación de archivo falló. Inténtelo de nuevo más tarde."
+    "FILE_OPERATION_FAILED": "La operación de archivo falló. Inténtelo de nuevo más tarde.",
+    "STORAGE_FULL": "El almacenamiento está lleno."
   },
   "created": "Creado",
   "renamed": "Nombre cambiado",

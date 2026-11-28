@@ -103,7 +103,8 @@
     "FILE_NOT_FOUND": "파일 또는 폴더가 더 이상 존재하지 않습니다.",
     "FILE_CONFLICT": "충돌 때문에 파일 작업을 완료할 수 없습니다.",
     "FILE_TOO_LARGE": "파일이 너무 큽니다.",
-    "FILE_OPERATION_FAILED": "파일 작업에 실패했습니다. 나중에 다시 시도해 주세요."
+    "FILE_OPERATION_FAILED": "파일 작업에 실패했습니다. 나중에 다시 시도해 주세요.",
+    "STORAGE_FULL": "저장 공간이 가득 찼습니다."
   },
   "created": "생성됨",
   "renamed": "이름이 변경됨",

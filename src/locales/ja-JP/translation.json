@@ -103,7 +103,8 @@
     "FILE_NOT_FOUND": "ファイルまたはフォルダは既に存在しません。",
     "FILE_CONFLICT": "競合が発生したため、ファイル操作を完了できません。",
     "FILE_TOO_LARGE": "ファイルが大きすぎます。",
-    "FILE_OPERATION_FAILED": "ファイル操作に失敗しました。しばらくしてからもう一度お試しください。"
+    "FILE_OPERATION_FAILED": "ファイル操作に失敗しました。しばらくしてからもう一度お試しください。",
+    "STORAGE_FULL": "ストレージがいっぱいです。"
   },
   "created": "作成済み",
   "renamed": "名前変更済み",
