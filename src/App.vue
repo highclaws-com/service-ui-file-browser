@@ -60,7 +60,7 @@ const langMenu = ref()
  * readonly | hide        | disallow           | hide                      | hide
  * tutorial | show        | allow              | hide                      | show
  */
-const isReadOnlyContext = computed(() => route.query.context === 'readonly' || route.query.location === 'bkup')
+const isReadOnlyContext = computed(() => route.query.context === 'readonly')
 
 const langItems = [
   { label: 'English', command: () => i18next.changeLanguage('en-US') },

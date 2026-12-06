@@ -434,7 +434,7 @@ const BACKEND_BASE = computed(() => route.query.location === 'bkup' ? BACKEND_BK
 const API_BASE = computed(() => `${BACKEND_BASE.value}/api`)
 const context = computed(() => route.query.context || '')
 const isTutorialContext = computed(() => context.value === 'tutorial')
-const isReadOnlyContext = computed(() => context.value === 'readonly' || route.query.location === 'bkup')
+const isReadOnlyContext = computed(() => context.value === 'readonly')
 const hasRestrictedActions = computed(() => isTutorialContext.value || isReadOnlyContext.value)
 const newFolderOpen = ref(false)
 const folderName = ref('')
