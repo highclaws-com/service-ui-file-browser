@@ -15,6 +15,7 @@
       </template>
       <template #end>
         <div class="actions-group">
+          <ChatDrawer v-if="!isReadOnlyContext" />
           <Button
             :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'"
             text
@@ -24,7 +25,6 @@
           />
           <Button icon="pi pi-language" text rounded :aria-label="t('language')" @click="onLangClick" />
           <Menu ref="langMenu" :model="langItems" :popup="true" />
-          <ChatDrawer v-if="isTutorialContext" />
         </div>
       </template>
     </Toolbar>
@@ -53,8 +53,14 @@ const primevue = usePrimeVue()
 const route = useRoute()
 const isDark = ref(false)
 const langMenu = ref()
+/*
+ * Context  | Chat button | Save file contents | File edit toolbar actions | Send to AI button
+ * -------- | ----------- | ------------------ | ------------------------- | -----------------
+ * default  | show        | allow              | show                      | hide
+ * readonly | hide        | disallow           | hide                      | hide
+ * tutorial | show        | allow              | hide                      | show
+ */
 const isReadOnlyContext = computed(() => route.query.context === 'readonly' || route.query.location === 'bkup')
-const isTutorialContext = computed(() => route.query.context === 'tutorial')
 
 const langItems = [
   { label: 'English', command: () => i18next.changeLanguage('en-US') },

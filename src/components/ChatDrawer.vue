@@ -1,11 +1,14 @@
 <template>
   <Button
-    icon="pi pi-microchip-ai"
     text
     rounded
     :aria-label="t('sessions_title')"
+    :title="t('sessions_title')"
     @click="visible = true"
-  />
+  >
+    <Avatar v-bind="assistantAvatar" shape="circle" aria-hidden="true" />
+    <i class="pi pi-comment" aria-hidden="true" />
+  </Button>
 
     <Drawer
       v-model:visible="visible"
@@ -150,6 +153,7 @@ import Message from 'primevue/message'
 import Panel from 'primevue/panel'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
+import { avatarProps } from './agentAvatar.js'
 import ChatMsgJsonRenderer from './ChatMsgJsonRenderer.vue'
 import sessionPlaceholder from '../assets/session-placeholder.png'
 
@@ -232,7 +236,8 @@ const scrollArea = ref(null)
 const sessions = ref([])
 const sessionMenu = ref(null)
 const composerInput = ref(null)
-const assistantAvatar = ref({ icon: 'pi pi-microchip-ai' })
+const defaultAgentName = ref('')
+const assistantAvatar = computed(() => avatarProps(defaultAgentName.value || t('default_agent')))
 let nextId = 0
 
 watch(visible, (isVisible) => {
@@ -628,17 +633,12 @@ const sendMessage = async () => {
 
 const loadAssistantAvatar = async () => {
   try {
-    const [{ agents }, { avatarProps }] = await Promise.all([
-      fetch('/mgr/api/v1/agents').then((res) => {
-        if (!res.ok) throw new Error(`Failed to load agents: ${res.status}`)
-        return res.json()
-      }),
-      import('./agentAvatar.js')
-    ])
-    assistantAvatar.value = avatarProps(agents[0].display_name || t('default_agent'))
+    const res = await fetch('/mgr/api/v1/agents')
+    if (!res.ok) throw new Error(`Failed to load agents: ${res.status}`)
+    const { agents } = await res.json()
+    defaultAgentName.value = agents.find(agent => agent.id === 'default')?.display_name
   } catch (error) {
     console.error('Failed to load assistant avatar:', error)
-    assistantAvatar.value = { icon: 'pi pi-microchip-ai' }
   }
 }
 
