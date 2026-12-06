@@ -7,7 +7,7 @@
       <template #start>
         <div class="title-block">
           <i class="pi pi-folder" />
-          <span class="toolbar-title">{{ t('app_title') }}</span>
+          <span class="reflected-section-title">{{ t('app_title') }}</span>
         </div>
       </template>
       <template #center>
@@ -135,6 +135,22 @@ onMounted(() => {
 .title-block i {
   font-size: 1.5rem;
   color: var(--p-primary-500);
+}
+
+.reflected-section-title {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  color: var(--p-orange-600);
+  letter-spacing: 0.01em;
+  padding: 0 0.08em;
+  background: linear-gradient(
+    to top,
+    rgb(234 88 12 / 0.16) 0 42%,
+    transparent 42% 100%
+  );
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .actions-group {
