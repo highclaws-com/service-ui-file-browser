@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed, nextTick, watch } from 'vue';
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue';
 import axios from 'axios';
 import { createMarkdownRenderer as createMarkdownMathRenderer } from '../../utils/markdownRenderer';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
@@ -148,6 +148,11 @@ const hasChanges = computed(() => {
 
 watch(hasChanges, (hasChange) => emit('has-change', hasChange));
 
+const warnBeforeUnload = (e) => {
+  // Shows the browser's "Leave site?" dialog.
+  if (hasChanges.value) e.preventDefault();
+};
+
 const sendPathToNewChat = () => {
   if (!props.filePath) return;
   document.dispatchEvent(new CustomEvent('chat-send-message', {
@@ -179,6 +184,7 @@ const saveChanges = async () => {
 };
 
 onMounted(async () => {
+  window.addEventListener('beforeunload', warnBeforeUnload);
   try {
     await initMarkdownRenderer();
     let textData;
@@ -198,6 +204,8 @@ onMounted(async () => {
     loading.value = false;
   }
 });
+
+onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeUnload));
 
 watch([code, viewMode], renderMarkdown);
 

@@ -56,8 +56,12 @@ export const createMarkdownRenderer = async ({ markdownItOptions, imageSrcResolv
 
   md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
     const token = tokens[idx];
-    token.attrSet('target', '_blank');
-    token.attrSet('rel', 'noopener noreferrer');
+    // Origin (scheme+host+port) differs: `https://x.com` -> new tab, `../a.md` -> this tab.
+    const url = new URL(token.attrGet('href'), location.href);
+    if (url.origin !== location.origin) {
+      token.attrSet('target', '_blank');
+      token.attrSet('rel', 'noopener noreferrer');
+    }
     return defaultLinkOpenRender(tokens, idx, options, env, self);
   };
 
