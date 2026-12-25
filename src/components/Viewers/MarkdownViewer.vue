@@ -183,8 +183,10 @@ const saveChanges = async () => {
   }
 };
 
-onMounted(async () => {
-  window.addEventListener('beforeunload', warnBeforeUnload);
+onMounted(() => window.addEventListener('beforeunload', warnBeforeUnload));
+
+watch(() => props.fileUrl, async () => {
+  error.value = '';
   try {
     await initMarkdownRenderer();
     let textData;
@@ -203,7 +205,7 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+}, { immediate: true });
 
 onUnmounted(() => window.removeEventListener('beforeunload', warnBeforeUnload));
 

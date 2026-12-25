@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import axios from 'axios';
 import { useTranslation } from 'i18next-vue';
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor';
@@ -141,7 +141,8 @@ const saveChanges = async () => {
   }
 };
 
-onMounted(async () => {
+watch(() => props.fileUrl, async () => {
+  error.value = '';
   try {
     let textData;
     if (import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true' && resolvedLang === 'diff') {
@@ -158,7 +159,7 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+}, { immediate: true });
 
 const handleKeyDown = (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') {

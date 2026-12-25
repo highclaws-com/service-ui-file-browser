@@ -301,7 +301,7 @@ const handleBackdropClick = (event) => {
         <div class="viewer-content">
           <MarkdownViewer
             v-if="isMarkdown"
-            :key="previewFileUrl"
+            :key="fileUrl"
             :file-url="previewFileUrl"
             :file-path="toAgentPath(file.path)"
             :current-dir="currentDir"
@@ -312,7 +312,7 @@ const handleBackdropClick = (event) => {
           />
           <CodeViewer
             v-else-if="isCode"
-            :key="previewFileUrl"
+            :key="fileUrl"
             :file-url="previewFileUrl"
             :language="extension"
             :is-read-only-context="isReadOnlyContext"
