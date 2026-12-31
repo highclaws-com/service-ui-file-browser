@@ -105,7 +105,7 @@
           </div>
           <Avatar
             v-if="message.role === 'user'"
-            icon="pi pi-user"
+            :image="userAvatar"
             shape="circle"
             class="message-avatar user-avatar"
           />
@@ -248,6 +248,7 @@ const sessionMenu = ref(null)
 const composerInput = ref(null)
 const defaultAgentName = ref('')
 const assistantAvatar = computed(() => avatarProps(defaultAgentName.value || t('default_agent')))
+const userAvatar = new URL('/auth/avatar', import.meta.env.VITE_CONSOLE_SANDBOX_URL).href
 let nextId = 0
 
 watch(visible, (isVisible) => {
