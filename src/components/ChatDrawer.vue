@@ -10,6 +10,16 @@
     <i class="pi pi-comment" aria-hidden="true" />
   </Button>
 
+  <Teleport to="body">
+    <Button
+      icon="pi pi-chevron-left"
+      class="chat-drawer-edge-btn"
+      :aria-label="t('sessions_title')"
+      :title="t('sessions_title')"
+      @click="visible = true"
+    />
+  </Teleport>
+
     <Drawer
       v-model:visible="visible"
       position="right"
@@ -729,6 +739,17 @@ onUnmounted(() => {
 :global(#chat_session_menu .streaming-session-dot) {
   color: var(--p-green-500);
   font-size: 0.625rem;
+}
+
+.chat-drawer-edge-btn {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: 1200;
+  width: 1.25rem;
+  height: 3rem;
+  border-radius: var(--p-border-radius-md) 0 0 var(--p-border-radius-md);
+  transform: translateY(-50%);
 }
 
 .chat-drawer-header {
