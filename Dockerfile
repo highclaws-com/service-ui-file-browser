@@ -1,4 +1,4 @@
-FROM node:24.22.1-alpine3.24 AS builder
+FROM node:24.24.0-alpine3.24 AS builder
 
 WORKDIR /app
 
@@ -31,7 +31,7 @@ ENV VITE_CONSOLE_SANDBOX_URL=$CONSOLE_SANDBOX_URL
 COPY . .
 RUN npm run build
 
-FROM node:24.22.1-alpine3.24
+FROM node:24.24.0-alpine3.24
 
 WORKDIR /app
 
